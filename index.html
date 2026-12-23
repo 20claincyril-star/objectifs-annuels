@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Mes outils">
 <title>Mes outils gratuits : objectifs, calendrier, courses</title>
 <meta name="description" content="Trois outils gratuits et réutilisables chaque année : feuille d'objectifs, calendrier à imprimer et liste de courses.">
 <style>
@@ -24,6 +29,10 @@
   .carte .go { align-self: flex-start; background-color: var(--c); color: var(--tc, #fff); font-weight: 700; padding: 10px 16px; border-radius: 10px; }
   .theme { text-align: center; margin: 22px 0 6px; }
   .theme select { font: inherit; font-size: 15px; padding: 9px 12px; border-radius: 10px; border: 1px solid #c9d0db; background: #fff; max-width: 100%; }
+  .installer { margin-top: 16px; font: inherit; font-size: 16px; font-weight: 700; padding: 11px 20px; border: 0; border-radius: 12px;
+               background: #f0b429; color: #1d2430; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.2); }
+  .installer[hidden] { display: none; }
+  body.eco .installer { background: #fff; border: 2px solid #000; box-shadow: none; }
   footer { text-align: center; color: #6b7485; font-size: 14px; padding: 18px 14px 26px; line-height: 1.6; }
 
   body.eco header { background: #fff; color: #000; border-bottom: 3px solid #000; }
@@ -44,6 +53,7 @@
 <header>
   <h1>🎁 Mes outils gratuits</h1>
   <p>Trois outils simples, sans compte ni publicité, qui se mettent à jour tout seuls chaque année. Choisis celui qu'il te faut.</p>
+  <button class="installer" id="installer" hidden>📲 Installer l'appli sur cet appareil</button>
 </header>
 
 <main>
@@ -88,7 +98,7 @@
 
 <footer>
   Ton thème suit d'un outil à l'autre. Tes données restent sur ton appareil.<br>
-  Sur téléphone : menu du navigateur puis « Ajouter à l'écran d'accueil ».
+  Installe l'appli : elle s'ouvre comme une vraie application, même sans Internet.
 </footer>
 
 <script>
@@ -105,6 +115,7 @@
   }
   themer(themeActif());
   menuThemes(document.getElementById('theme'), themer);
+  boutonInstaller(document.getElementById('installer'));
   document.querySelectorAll('.carte').forEach(c => c.onclick = e => {
     e.preventDefault();
     location.href = c.getAttribute('href') + '?theme=' + themeActif().id;

@@ -133,6 +133,36 @@ function menuThemes(select, surChangement) {
   select.onchange = () => surChangement(THEMES.find(t => t.id === select.value));
 }
 
+// Application installable (téléphone, tablette, ordinateur) et utilisable hors ligne.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+let invitationInstall = null;
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  invitationInstall = e;
+  document.querySelectorAll('.installer').forEach(b => b.hidden = false);
+});
+addEventListener('appinstalled', () => document.querySelectorAll('.installer').forEach(b => b.hidden = true));
+
+// Le bouton n'apparaît que si l'installation est possible ; sur iPhone/iPad, Safari n'a pas
+// d'installation automatique, on affiche donc la marche à suivre.
+function boutonInstaller(bouton) {
+  const dejaInstalle = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  bouton.hidden = dejaInstalle || location.protocol === 'file:' || !(invitationInstall || ios);
+  bouton.onclick = async () => {
+    if (invitationInstall) {
+      invitationInstall.prompt();
+      const { outcome } = await invitationInstall.userChoice;
+      if (outcome === 'accepted') bouton.hidden = true;
+      invitationInstall = null;
+    } else {
+      alert("Pour installer l'appli sur iPhone ou iPad :\n\n1. Touche le bouton Partager (carré avec une flèche vers le haut) en bas de Safari.\n2. Choisis « Sur l'écran d'accueil ».\n3. Touche « Ajouter ».");
+    }
+  };
+}
+
 // Les liens entre les deux pages n'existent qu'en ligne : en local, elles sont dans des dossiers séparés.
 function lienEntrePages(a, page) {
   if (location.protocol === 'file:') { a.style.display = 'none'; return; }

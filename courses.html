@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Mes outils">
 <title>Mes courses</title>
 <style>
   @page { size: A4; margin: 14mm; }
@@ -56,6 +61,8 @@
   .vide { text-align: center; color: #6b7485; padding: 28px 10px; line-height: 1.6; }
   .actions, .outils { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .outils select { flex: 1; min-width: 180px; }
+  .installer { background: #f0b429; color: #1d2430; font-weight: 700; }
+  .installer[hidden] { display: none; }
 
   dialog { border: 0; border-radius: 16px; padding: 18px; width: min(560px, 94vw); max-height: 88vh; overflow: auto; box-shadow: 0 10px 40px rgba(0,0,0,.3); color: #1d2430; }
   dialog::backdrop { background: rgba(20,25,35,.45); }
@@ -154,6 +161,7 @@
     <button id="btnPartager" class="prim">📤 Partager</button>
     <button data-ouvre="dlgImprimer">🖨️ Imprimer</button>
     <select id="theme" title="Choisis un thème"></select>
+    <button id="installer" class="installer" hidden>📲 Installer l'appli</button>
   </div>
 </main>
 
@@ -773,6 +781,7 @@
   // ---------- Démarrage ----------
   appliquerTheme(theme);
   menuThemes($('theme'), t => { theme = t; appliquerTheme(t); rendre(); });
+  boutonInstaller($('installer'));
   lienEntrePages($('lienAccueil'), './');
   lienEntrePages($('lienObj'), 'objectifs.html');
   lienEntrePages($('lienCal'), 'calendrier.html');

@@ -3,6 +3,9 @@
 Page d'accueil (`index.html`) : on choisit l'un des trois outils ci-dessous.
 Chaque outil permet de passer aux autres. Toutes les pages s'adaptent aux téléphones.
 
+C'est une application installable (PWA) : bouton « Installer l'appli » sur Android, ordinateur (Chrome, Edge),
+ou sur iPhone/iPad via Partager puis « Sur l'écran d'accueil ». Elle fonctionne ensuite hors ligne (`sw.js`).
+
 ## Feuille d'objectifs annuels
 
 Feuille d'objectifs à imprimer (A4), gratuite et réutilisable chaque année.
