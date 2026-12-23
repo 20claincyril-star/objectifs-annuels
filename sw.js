@@ -1,6 +1,6 @@
 // Hors ligne : chaque fichier est d'abord demandé au réseau (pour avoir les mises à jour),
 // et la copie gardée en mémoire sert quand il n'y a pas de connexion.
-const CACHE = 'mes-outils-v1';
+const CACHE = 'mes-outils-v2';
 const FICHIERS = ['./', 'index.html', 'objectifs.html', 'calendrier.html', 'courses.html', 'themes.js',
                   'manifest.webmanifest', 'icone-192.png', 'icone-512.png', 'icone-180.png'];
 

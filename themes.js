@@ -145,21 +145,32 @@ addEventListener('beforeinstallprompt', e => {
 });
 addEventListener('appinstalled', () => document.querySelectorAll('.installer').forEach(b => b.hidden = true));
 
-// Le bouton n'apparaît que si l'installation est possible ; sur iPhone/iPad, Safari n'a pas
-// d'installation automatique, on affiche donc la marche à suivre.
+// Sur téléphone, le bouton est toujours visible : le navigateur ne propose pas toujours l'installation
+// automatique (refus précédent, iPhone, navigateur intégré à WhatsApp ou Gmail), on affiche alors la marche à suivre.
+// Sur ordinateur, il n'apparaît que si l'installation automatique est possible (sinon l'appli est souvent déjà installée).
 function boutonInstaller(bouton) {
+  const ua = navigator.userAgent;
   const dejaInstalle = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  bouton.hidden = dejaInstalle || location.protocol === 'file:' || !(invitationInstall || ios);
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const mobile = ios || /android|mobile/i.test(ua);
+  bouton.hidden = dejaInstalle || location.protocol === 'file:' || !(invitationInstall || mobile);
   bouton.onclick = async () => {
     if (invitationInstall) {
       invitationInstall.prompt();
       const { outcome } = await invitationInstall.userChoice;
       if (outcome === 'accepted') bouton.hidden = true;
       invitationInstall = null;
-    } else {
-      alert("Pour installer l'appli sur iPhone ou iPad :\n\n1. Touche le bouton Partager (carré avec une flèche vers le haut) en bas de Safari.\n2. Choisis « Sur l'écran d'accueil ».\n3. Touche « Ajouter ».");
+      return;
     }
+    const integre = /FBAN|FBAV|Instagram|WhatsApp|GSA\/|; wv\)/i.test(ua);
+    let aide;
+    if (integre) aide = "Tu es dans le navigateur d'une autre appli (WhatsApp, Gmail, Facebook…), qui ne permet pas l'installation.\n\nTouche le menu ⋮ ou ⋯ puis « Ouvrir dans le navigateur » (Chrome ou Safari), et touche à nouveau « Installer l'appli ».";
+    else if (ios && !/Safari/i.test(ua) || /CriOS|FxiOS|EdgiOS/i.test(ua)) aide = "Sur iPhone ou iPad :\n\n1. Touche le bouton Partager (carré avec une flèche vers le haut).\n2. Choisis « Sur l'écran d'accueil ».\n3. Touche « Ajouter ».\n\nSi tu ne le vois pas, ouvre ce lien dans Safari.";
+    else if (ios) aide = "Sur iPhone ou iPad :\n\n1. Touche le bouton Partager (carré avec une flèche vers le haut) en bas de Safari.\n2. Choisis « Sur l'écran d'accueil ».\n3. Touche « Ajouter ».";
+    else if (/SamsungBrowser/i.test(ua)) aide = "Sur Samsung Internet :\n\nTouche le menu ☰ en bas, puis « Ajouter page à » et « Écran d'accueil ».";
+    else if (/Firefox/i.test(ua)) aide = "Sur Firefox :\n\nTouche le menu ⋮ puis « Installer » ou « Ajouter à l'écran d'accueil ».";
+    else aide = "Sur Android (Chrome) :\n\nTouche le menu ⋮ en haut à droite, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».\n\nSi l'appli est déjà installée, elle est sur ton écran d'accueil.";
+    alert(aide);
   };
 }
 
