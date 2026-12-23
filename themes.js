@@ -70,6 +70,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   body.eco .ribbon { display: none; }
   body.eco .band, body.eco .mh, body.eco .page > h2 { background: #fff !important; color: #222 !important; border: .5mm solid #333; text-shadow: none; }
   body.eco .cell.we, body.eco .cell.fe, body.eco .mini td.fe { background: #fff !important; }
+  body.eco .mini td.fe { border: .4mm solid #222; border-radius: 1mm; font-weight: 800; text-decoration: underline; }
   body.eco .prog { background: #ddd; }
   body.eco .prog i { background: #333; }
   body.eco .band .num { opacity: .15; }
