@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes objectifs de l'année</title>
+<style>
+  @page { size: A4; margin: 12mm 12mm 15mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #222; margin: 0; font-size: 11pt; }
+  .page { page-break-after: always; padding: 4mm; }
+  .page:last-child { page-break-after: auto; }
+  h1 { text-align: center; font-size: 28pt; margin: 0 0 2mm; letter-spacing: 2px; color: var(--titre); }
+  .sub { text-align: center; color: #666; margin-bottom: 6mm; }
+  h2 { font-size: 13pt; background-color: var(--accent); color: var(--t); padding: 2mm 3mm; margin: 5mm 0 2mm; border-radius: 3px; }
+  .line { border-bottom: 1px solid #999; height: 8mm; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .box { border: 1px solid #999; border-radius: 4px; padding: 2mm 3mm; }
+  .box b { display: block; margin-bottom: 1mm; }
+  table { width: 100%; border-collapse: collapse; margin-top: 2mm; }
+  th, td { border: 1px solid #888; padding: 2mm; text-align: left; vertical-align: top; }
+  th { background: color-mix(in srgb, var(--accent) 12%, #fff); font-size: 10pt; }
+  td { height: 11mm; }
+  .check { width: 5mm; height: 5mm; border: 1.5px solid #333; display: inline-block; margin-right: 2mm; vertical-align: middle; }
+  .small { font-size: 9.5pt; color: #555; }
+  .quarters td { height: 22mm; }
+  .tip { font-size: 9.5pt; color: #555; font-style: italic; margin: 1mm 0 2mm; }
+  .no-print { text-align: center; padding: 6mm; background: #f3f6fb; border-bottom: 1px solid #ccd; }
+  .no-print button { font-size: 16pt; padding: 3mm 8mm; background: #1f3a5f; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+  .no-print button:hover { background: #2c5282; }
+  .no-print p { color: #555; font-size: 10pt; margin: 3mm 0 0; }
+  .no-print .outils { display: flex; gap: 4mm; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .no-print select { font: inherit; font-size: 13pt; padding: 2.5mm 3mm; border-radius: 6px; border: 1px solid #aab; }
+  .no-print a { font-size: 13pt; color: #1f3a5f; padding: 2.5mm 4mm; border: 1px solid #1f3a5f; border-radius: 6px; text-decoration: none; }
+  @media print { .no-print { display: none; } }
+  @media screen and (max-width: 700px) {
+    body { font-size: 15px; }
+    .page { padding: 4mm 3mm 8mm; border-bottom: 6px solid #e3e7ee; }
+    h1 { font-size: 24pt; }
+    h2 { font-size: 12pt; }
+    .grid { grid-template-columns: 1fr; }
+    th, td { padding: 1.5mm; font-size: 12px; }
+    .no-print { padding: 4mm 3mm; }
+    .no-print .outils { gap: 2.5mm; }
+    .no-print button { font-size: 15px; padding: 3mm 5mm; width: 100%; }
+    .no-print select { font-size: 15px; width: 100%; }
+    .no-print a { font-size: 14px; padding: 2mm 3mm; }
+  }
+</style>
+<script src="themes.js"></script>
+</head>
+<body>
+
+<div class="no-print">
+  <div class="outils">
+    <select id="theme" title="Choisis un thème"></select>
+    <button onclick="window.print()">🖨️ Imprimer ma feuille d'objectifs</button>
+    <a id="lienAccueil" href="./">🏠 Accueil</a>
+    <a id="lien" href="calendrier.html">📅 Voir le calendrier</a>
+    <a id="lienCourses" href="courses.html">🛒 Liste de courses</a>
+  </div>
+  <p>Feuille gratuite et réutilisable : l'année se met à jour automatiquement. Format A4, 4 pages.</p>
+</div>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <h1>OBJECTIFS <span class="an"></span></h1>
+  <div class="sub">Nom : ______________________________ &nbsp;&nbsp; Date : ____ / ____ / ________</div>
+
+  <h2>1. Bilan de <span class="an-prec"></span></h2>
+  <div class="grid">
+    <div class="box"><b>Mes 3 plus grandes réussites</b>
+      <div class="line"></div><div class="line"></div><div class="line"></div></div>
+    <div class="box"><b>Ce que j'ai appris</b>
+      <div class="line"></div><div class="line"></div><div class="line"></div></div>
+    <div class="box"><b>Ce qui n'a pas marché</b>
+      <div class="line"></div><div class="line"></div><div class="line"></div></div>
+    <div class="box"><b>Ce que je veux changer</b>
+      <div class="line"></div><div class="line"></div><div class="line"></div></div>
+  </div>
+
+  <h2>2. Mon mot / thème de l'année <span class="an"></span></h2>
+  <div class="line"></div>
+
+  <h2>3. Ma vision : où je veux être le 31 décembre <span class="an"></span></h2>
+  <div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div>
+
+  <h2>4. Mes valeurs prioritaires (entoure 3)</h2>
+  <p>Liberté &nbsp;•&nbsp; Santé &nbsp;•&nbsp; Famille &nbsp;•&nbsp; Argent &nbsp;•&nbsp; Amour &nbsp;•&nbsp; Aventure &nbsp;•&nbsp; Apprentissage &nbsp;•&nbsp; Créativité &nbsp;•&nbsp; Paix &nbsp;•&nbsp; Réussite &nbsp;•&nbsp; Amitié &nbsp;•&nbsp; Foi &nbsp;•&nbsp; Autre : __________</p>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+  <h2 style="margin-top:0">5. Mes objectifs par domaine</h2>
+  <div class="tip">Un bon objectif est Précis, Mesurable, Atteignable, Réaliste et daté (méthode SMART).</div>
+  <table>
+    <tr><th style="width:22%">Domaine</th><th>Mon objectif</th><th style="width:20%">Mesure / chiffre</th><th style="width:16%">Date limite</th></tr>
+    <tr><td><b>Santé &amp; sport</b></td><td></td><td></td><td></td></tr>
+    <tr><td><b>Argent &amp; épargne</b></td><td></td><td></td><td></td></tr>
+    <tr><td><b>Travail / études</b></td><td></td><td></td><td></td></tr>
+    <tr><td><b>Famille &amp; amour</b></td><td></td><td></td><td></td></tr>
+    <tr><td><b>Amis &amp; social</b></td><td></td><td></td><td></td></tr>
+    <tr><td><b>Développement personnel</b></td><td></td><td></td><td></td></tr>
+    <tr><td><b>Loisirs &amp; voyages</b></td><td></td><td></td><td></td></tr>
+    <tr><td><b>Autre</b></td><td></td><td></td><td></td></tr>
+  </table>
+
+  <h2>6. Mes 3 objectifs PRIORITAIRES de <span class="an"></span></h2>
+  <table>
+    <tr><th style="width:6%">#</th><th>Objectif</th><th style="width:35%">Pourquoi c'est important pour moi ?</th></tr>
+    <tr><td>1</td><td></td><td></td></tr>
+    <tr><td>2</td><td></td><td></td></tr>
+    <tr><td>3</td><td></td><td></td></tr>
+  </table>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page">
+  <h2 style="margin-top:0">7. Plan d'action par trimestre</h2>
+  <table class="quarters">
+    <tr><th style="width:18%">Période</th><th>Actions concrètes</th><th style="width:28%">Résultat attendu</th></tr>
+    <tr><td><b>T1</b><br><span class="small">Janv – Mars</span></td><td></td><td></td></tr>
+    <tr><td><b>T2</b><br><span class="small">Avril – Juin</span></td><td></td><td></td></tr>
+    <tr><td><b>T3</b><br><span class="small">Juil – Sept</span></td><td></td><td></td></tr>
+    <tr><td><b>T4</b><br><span class="small">Oct – Déc</span></td><td></td><td></td></tr>
+  </table>
+
+  <h2>8. Obstacles possibles &amp; solutions</h2>
+  <table>
+    <tr><th>Ce qui pourrait m'arrêter</th><th>Ma solution</th></tr>
+    <tr><td></td><td></td></tr>
+    <tr><td></td><td></td></tr>
+    <tr><td></td><td></td></tr>
+  </table>
+
+  <h2>9. Mes habitudes quotidiennes / hebdomadaires</h2>
+  <div class="grid">
+    <div><span class="check"></span>_______________________________</div>
+    <div><span class="check"></span>_______________________________</div>
+    <div><span class="check"></span>_______________________________</div>
+    <div><span class="check"></span>_______________________________</div>
+  </div>
+
+  <h2>10. Suivi mensuel (coche quand tu as fait ta revue)</h2>
+  <p>
+    <span class="check"></span>Janv &nbsp; <span class="check"></span>Fév &nbsp; <span class="check"></span>Mars &nbsp; <span class="check"></span>Avr &nbsp;
+    <span class="check"></span>Mai &nbsp; <span class="check"></span>Juin<br><br>
+    <span class="check"></span>Juil &nbsp; <span class="check"></span>Août &nbsp; <span class="check"></span>Sept &nbsp; <span class="check"></span>Oct &nbsp;
+    <span class="check"></span>Nov &nbsp; <span class="check"></span>Déc
+  </p>
+
+  <h2>11. Mon engagement</h2>
+  <p>Je m'engage à travailler sur mes objectifs en <span class="an"></span>.</p>
+  <p>Signature : ______________________ &nbsp;&nbsp;&nbsp; Date : ____ / ____ / ________</p>
+</div>
+
+<script>
+  // D'octobre à décembre, la feuille prépare l'année suivante.
+  const now = new Date();
+  const an = now.getMonth() >= 9 ? now.getFullYear() + 1 : now.getFullYear();
+  document.querySelectorAll('.an').forEach(e => e.textContent = an);
+  document.querySelectorAll('.an-prec').forEach(e => e.textContent = an - 1);
+  document.title = 'Mes objectifs ' + an;
+
+  function themer(t) {
+    appliquerTheme(t);
+    document.querySelectorAll('h2').forEach(h => {
+      h.className = t.motifObjectifs ? 'p' + t.motifObjectifs : '';
+      h.style.setProperty('--c', t.accent);
+    });
+  }
+  themer(themeActif());
+  menuThemes(document.getElementById('theme'), themer);
+  lienEntrePages(document.getElementById('lienAccueil'), './');
+  lienEntrePages(document.getElementById('lien'), 'calendrier.html');
+  lienEntrePages(document.getElementById('lienCourses'), 'courses.html');
+</script>
+</body>
+</html>

@@ -1,4 +1,9 @@
-# Feuille d'objectifs annuels
+# Mes outils gratuits
+
+Page d'accueil (`index.html`) : on choisit l'un des trois outils ci-dessous.
+Chaque outil permet de passer aux autres. Toutes les pages s'adaptent aux téléphones.
+
+## Feuille d'objectifs annuels
 
 Feuille d'objectifs à imprimer (A4), gratuite et réutilisable chaque année.
 L'année s'ajuste automatiquement (d'octobre à décembre, elle prépare l'année suivante).
@@ -6,10 +11,10 @@ L'année s'ajuste automatiquement (d'octobre à décembre, elle prépare l'anné
 Contenu : bilan de l'année passée, vision, objectifs par domaine, objectifs prioritaires,
 plan d'action trimestriel, obstacles, habitudes, suivi mensuel et engagement.
 
-## Utilisation
-Ouvrir la page, cliquer sur « Imprimer ».
+### Utilisation
+Ouvrir la page, cliquer sur « Imprimer ». Page : `objectifs.html`
 
-# Calendrier annuel
+## Calendrier annuel
 
 Calendrier à imprimer (A4 paysage, 13 pages) : une couverture avec l'année entière,
 puis une page par mois avec son motif et sa couleur de saison, les jours fériés français,
@@ -23,7 +28,7 @@ lues dans le calendrier officiel du ministère de l'Éducation nationale
 
 Page : `calendrier.html`
 
-# Liste de courses
+## Liste de courses
 
 Outil de courses gratuit, sans compte ni publicité, qui fonctionne sur téléphone et ordinateur :
 - saisie rapide (« 2 kg pommes, lait, 6 œufs »), suggestions et dictée vocale ;
@@ -38,7 +43,7 @@ Les données restent dans le navigateur (rien n'est envoyé sur Internet).
 
 Page : `courses.html`
 
-# Thèmes
+## Thèmes
 
 Les trois pages partagent 7 thèmes au choix (menu « Thème ») : Original, Pastel douceur,
 Nature & forêt, Océan, Élégant noir & or, Arc-en-ciel (enfants) et Éco-encre (noir & blanc).

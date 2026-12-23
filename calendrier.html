@@ -77,7 +77,14 @@
   .toolbar .lien:hover { background: #34405a; }
   @media print { .page.cache { display: none; } .page.derniere { break-after: auto; } }
 
-  @media screen { .today { outline: .8mm solid var(--c); outline-offset: .4mm; } }
+  @media screen { .today { outline: .8mm solid var(--c); outline-offset: .4mm; } #cal { zoom: var(--z, 1); } }
+  @media screen and (max-width: 700px) {
+    .toolbar { gap: 6px; padding: 8px; }
+    .toolbar button, .toolbar select, .toolbar .lien { font-size: 14px; padding: 7px 9px; }
+    .toolbar select { flex: 1 1 45%; min-width: 0; }
+    .toolbar button.main { flex: 1 1 100%; }
+    .page { margin: 6mm auto; }
+  }
   @media print {
     body { background: #fff; }
     .toolbar { display: none; }
@@ -97,7 +104,8 @@
   <select id="theme" title="Choisis un thème"></select>
   <select id="zone" title="Vacances scolaires"></select>
   <button class="main" onclick="imprimer()">🖨️ Imprimer</button>
-  <a id="lien" href="./" class="lien">🎯 Feuille d'objectifs</a>
+  <a id="lienAccueil" href="./" class="lien">🏠 Accueil</a>
+  <a id="lien" href="objectifs.html" class="lien">🎯 Objectifs</a>
   <a id="lienCourses" href="courses.html" class="lien">🛒 Courses</a>
   <small>A4 paysage · tout le calendrier = 13 pages (couverture + 12 mois)</small>
 </div>
@@ -342,7 +350,15 @@
   remplirChoix();
   appliquerTheme(theme);
   menuThemes(document.getElementById('theme'), t => { theme = t; appliquerTheme(t); afficher(); });
-  lienEntrePages(document.getElementById('lien'), './');
+  lienEntrePages(document.getElementById('lienAccueil'), './');
+  lienEntrePages(document.getElementById('lien'), 'objectifs.html');
+  function ajusterEcran() {
+    const largeurPage = 297 * 96 / 25.4 + 16;
+    const w = document.documentElement.clientWidth;
+    document.getElementById('cal').style.setProperty('--z', w < largeurPage ? (w / largeurPage).toFixed(3) : 1);
+  }
+  ajusterEcran();
+  addEventListener('resize', ajusterEcran);
   lienEntrePages(document.getElementById('lienCourses'), 'courses.html');
   menuZones();
   afficher();
