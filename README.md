@@ -17,3 +17,9 @@ les numéros de semaine et un espace de notes. L'année s'ajuste automatiquement
 et les flèches permettent d'en choisir une autre.
 
 Page : `calendrier.html`
+
+# Thèmes
+
+Les deux pages partagent 7 thèmes au choix (menu « Thème ») : Original, Pastel douceur,
+Nature & forêt, Océan, Élégant noir & or, Arc-en-ciel (enfants) et Éco-encre (noir & blanc).
+Le choix est mémorisé et suit d'une page à l'autre. Les thèmes sont définis dans `themes.js`.

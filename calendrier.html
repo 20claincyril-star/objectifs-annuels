@@ -19,42 +19,23 @@
   .page { width: 297mm; height: 209.5mm; padding: 10mm 12mm; margin: 10mm auto; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.15);
           display: flex; flex-direction: column; overflow: hidden; break-after: page; }
 
-  /* Motifs : un par mois */
-  .p1  { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.16) 0 3mm, transparent 3mm 6mm); }
-  .p2  { background-image: radial-gradient(rgba(255,255,255,.28) 22%, transparent 24%); background-size: 6mm 6mm; }
-  .p3  { background-image: linear-gradient(135deg, rgba(255,255,255,.18) 25%, transparent 25%), linear-gradient(225deg, rgba(255,255,255,.18) 25%, transparent 25%),
-                           linear-gradient(315deg, rgba(255,255,255,.18) 25%, transparent 25%), linear-gradient(45deg, rgba(255,255,255,.18) 25%, transparent 25%);
-         background-size: 8mm 8mm; background-position: -4mm 0, -4mm 0, 0 0, 0 0; }
-  .p4  { background-image: conic-gradient(rgba(255,255,255,.15) 25%, transparent 0 50%, rgba(255,255,255,.15) 0 75%, transparent 0); background-size: 8mm 8mm; }
-  .p5  { background-image: radial-gradient(circle, transparent 35%, rgba(255,255,255,.25) 37% 47%, transparent 49%); background-size: 9mm 9mm; }
-  .p6  { background-image: repeating-conic-gradient(from 0deg at 88% 50%, rgba(255,255,255,.14) 0 5deg, transparent 5deg 10deg); }
-  .p7  { background-image: radial-gradient(circle at 50% 100%, transparent 45%, rgba(255,255,255,.25) 47% 57%, transparent 59%); background-size: 8mm 4mm; }
-  .p8  { background-image: conic-gradient(from -30deg at 50% 0, rgba(255,255,255,.22) 60deg, transparent 0); background-size: 7mm 6mm; }
-  .p9  { background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.14) 0 .5mm, transparent .5mm 3.5mm), repeating-linear-gradient(-45deg, rgba(255,255,255,.14) 0 .5mm, transparent .5mm 3.5mm); }
-  .p10 { background-image: linear-gradient(45deg, rgba(255,255,255,.17) 25%, transparent 25% 75%, rgba(255,255,255,.17) 75%),
-                           linear-gradient(-45deg, rgba(255,255,255,.17) 25%, transparent 25% 75%, rgba(255,255,255,.17) 75%); background-size: 8mm 8mm; }
-  .p11 { background-image: linear-gradient(rgba(255,255,255,.2) .5mm, transparent .5mm), linear-gradient(90deg, rgba(255,255,255,.2) .5mm, transparent .5mm); background-size: 5mm 5mm; }
-  .p12 { background-image: radial-gradient(rgba(255,255,255,.45) 12%, transparent 14%), radial-gradient(rgba(255,255,255,.25) 18%, transparent 20%);
-         background-size: 5mm 5mm, 11mm 11mm; background-position: 0 0, 2.5mm 3mm; }
-
   /* Couverture */
   .cover .top { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 4mm; }
-  .cover h1 { margin: 0; font-size: 38pt; letter-spacing: 10px; font-weight: 800; line-height: 1; }
-  .cover h1 span { background: linear-gradient(90deg, #3a6ea5, #b5487a, #3f9b6e, #2e9aa6, #6aa843, #e2862f, #d9473f, #c98f12, #9a5b3c, #c75a28, #5f5294, #1f6f5c);
-                   -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cover h1 { margin: 0; font-size: 36pt; letter-spacing: 8px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .cover h1 span { -webkit-background-clip: text; background-clip: text; color: transparent; }
   .cover .sub { color: #6b7485; font-size: 10pt; letter-spacing: 2px; text-transform: uppercase; }
   .ribbon { display: flex; height: 7mm; border-radius: 3.5mm; overflow: hidden; margin-bottom: 5mm; flex: none; }
   .ribbon span { flex: 1; background-color: var(--c); }
   .mini-wrap { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4mm 5mm; }
   .mini { border-radius: 3mm; overflow: hidden; background: #f6f7f9; display: flex; flex-direction: column; }
-  .mini .mh { background-color: var(--c); color: #fff; font-weight: 700; font-size: 10pt; letter-spacing: 2px; text-transform: uppercase; padding: 1.4mm 3mm; }
+  .mini .mh { background-color: var(--c); color: var(--t); font-weight: 700; font-size: 10pt; letter-spacing: 2px; text-transform: uppercase; padding: 1.4mm 3mm; }
   .mini table { width: 100%; border-collapse: collapse; font-size: 8pt; text-align: center; flex: 1; }
   .mini th { color: var(--c); font-weight: 700; font-size: 7pt; padding-top: 1mm; }
   .mini td.we { color: var(--c); font-weight: 700; }
   .mini td.fe { background: color-mix(in srgb, var(--c) 28%, #fff); border-radius: 1mm; font-weight: 700; }
 
   /* Pages mensuelles */
-  .band { position: relative; height: 34mm; flex: none; border-radius: 5mm; background-color: var(--c); color: #fff; display: flex; align-items: center;
+  .band { position: relative; height: 34mm; flex: none; border-radius: 5mm; background-color: var(--c); color: var(--t); display: flex; align-items: center;
           padding: 0 9mm; overflow: hidden; text-shadow: 0 1px 2px rgba(0,0,0,.18); }
   .band .num { font-size: 62pt; font-weight: 800; opacity: .3; line-height: 1; margin-right: 6mm; letter-spacing: -2px; }
   .band h2 { margin: 0; font-size: 32pt; letter-spacing: 5px; text-transform: uppercase; font-weight: 700; line-height: 1.05; }
@@ -81,6 +62,8 @@
          letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
   .obj .ligne { flex: 1; height: 7mm; border-bottom: .5mm solid #4a5263; }
   .toolbar select { font: inherit; font-size: 15px; padding: 7px 10px; border-radius: 6px; border: 0; }
+  .toolbar .lien { color: #fff; font-size: 15px; padding: 8px 12px; border: 1px solid #5a6785; border-radius: 6px; text-decoration: none; }
+  .toolbar .lien:hover { background: #34405a; }
   @media print { .page.cache { display: none; } .page.derniere { break-after: auto; } }
 
   @media screen { .today { outline: .8mm solid var(--c); outline-offset: .4mm; } }
@@ -91,6 +74,7 @@
     .page:last-child { break-after: auto; }
   }
 </style>
+<script src="themes.js"></script>
 </head>
 <body>
 
@@ -99,18 +83,19 @@
   <span class="y" id="y"></span>
   <button onclick="changer(1)" title="Année suivante">▶</button>
   <select id="choix" title="Que veux-tu imprimer ?"></select>
+  <select id="theme" title="Choisis un thème"></select>
   <button class="main" onclick="imprimer()">🖨️ Imprimer</button>
+  <a id="lien" href="./" class="lien">🎯 Feuille d'objectifs</a>
   <small>A4 paysage · tout le calendrier = 13 pages (couverture + 12 mois)</small>
 </div>
 
 <div id="cal"></div>
 
 <script>
-  const MOIS = [
-    ['Janvier', '#3a6ea5'], ['Février', '#b5487a'], ['Mars', '#3f9b6e'], ['Avril', '#2e9aa6'],
-    ['Mai', '#6aa843'], ['Juin', '#e2862f'], ['Juillet', '#d9473f'], ['Août', '#c98f12'],
-    ['Septembre', '#9a5b3c'], ['Octobre', '#c75a28'], ['Novembre', '#5f5294'], ['Décembre', '#1f6f5c']
-  ];
+  const NOMS = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+  let theme = themeActif();
+  const coul = m => theme.couleurs[m];
+  const motif = m => theme.motifs[m] ? 'p' + theme.motifs[m] : '';
   const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
   const cle = d => d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
@@ -153,11 +138,13 @@
   const jourAnnee = d => Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5) + 1;
 
   function couverture(y, F) {
-    let h = `<section class="page cover"><div class="top"><h1>CALENDRIER <span>${y}</span></h1>
+    const degrade = theme.eco ? '#222, #222' : theme.couleurs.join(', ');
+    let h = `<section class="page cover"><div class="top"><h1 style="color:var(--titre)">CALENDRIER <span style="background-image:linear-gradient(90deg, ${degrade})">${y}</span></h1>
              <div class="sub">12 mois · jours fériés · numéros de semaine</div></div><div class="ribbon">`
-          + MOIS.map(([, c], i) => `<span class="p${i + 1}" style="--c:${c}"></span>`).join('')
+          + NOMS.map((_, i) => `<span class="${motif(i)}" style="--c:${coul(i)}"></span>`).join('')
           + `</div><div class="mini-wrap">`;
-    MOIS.forEach(([nom, c], m) => {
+    NOMS.forEach((nom, m) => {
+      const c = coul(m);
       const decal = (new Date(y, m, 1).getDay() + 6) % 7, nb = new Date(y, m + 1, 0).getDate();
       let t = '<tr>' + JOURS.map(j => `<th>${j[0]}</th>`).join('') + '</tr>';
       for (let i = 0; i < 42; i++) {
@@ -166,17 +153,17 @@
         t += `<td class="${ok && i % 7 >= 5 ? 'we' : ''}${fe ? ' fe' : ''}">${ok ? jour : ''}</td>`;
         if (i % 7 === 6) t += '</tr>';
       }
-      h += `<div class="mini" style="--c:${c}"><div class="mh p${m + 1}">${nom}</div><table>${t}</table></div>`;
+      h += `<div class="mini" style="--c:${c}"><div class="mh ${motif(m)}">${nom}</div><table>${t}</table></div>`;
     });
     return h + '</div></section>';
   }
 
   function pageMois(y, m, F, aujourdhui) {
-    const [nom, c] = MOIS[m];
+    const nom = NOMS[m], c = coul(m);
     const premier = new Date(y, m, 1), nb = new Date(y, m + 1, 0).getDate();
     const decal = (premier.getDay() + 6) % 7, lignes = Math.ceil((decal + nb) / 7);
     let h = `<section class="page" style="--c:${c}">
-      <header class="band p${m + 1}">
+      <header class="band ${motif(m)}">
         <div class="num">${String(m + 1).padStart(2, '0')}</div>
         <div><h2>${nom}</h2><div class="yr">${y}</div></div>
         <div class="side">${nb} jours · semaines ${semaineISO(premier)} à ${semaineISO(new Date(y, m, nb))}
@@ -199,21 +186,21 @@
 
   function afficher() {
     const F = feries(annee);
-    document.getElementById('cal').innerHTML = couverture(annee, F) + MOIS.map((_, m) => pageMois(annee, m, F, cle(new Date()))).join('');
+    document.getElementById('cal').innerHTML = couverture(annee, F) + NOMS.map((_, m) => pageMois(annee, m, F, cle(new Date()))).join('');
     document.getElementById('y').textContent = annee;
     document.title = 'Calendrier ' + annee;
   }
 
   function changer(n) {
     annee += n;
-    try { history.replaceState(null, '', '?annee=' + annee); } catch (e) {}
+    majUrl('annee', annee);
     afficher();
   }
 
   function remplirChoix() {
     const s = document.getElementById('choix');
     s.innerHTML = '<option value="tout">Tout le calendrier</option><option value="0">Couverture (année entière)</option>'
-      + MOIS.map(([nom], m) => `<option value="${m + 1}">${nom} seulement</option>`).join('');
+      + NOMS.map((nom, m) => `<option value="${m + 1}">${nom} seulement</option>`).join('');
     const mois = new URLSearchParams(location.search).get('mois');
     if (mois && /^(1[0-2]|[1-9])$/.test(mois)) s.value = mois;
   }
@@ -230,6 +217,9 @@
   }
 
   remplirChoix();
+  appliquerTheme(theme);
+  menuThemes(document.getElementById('theme'), t => { theme = t; appliquerTheme(t); afficher(); });
+  lienEntrePages(document.getElementById('lien'), './');
   afficher();
 </script>
 </body>

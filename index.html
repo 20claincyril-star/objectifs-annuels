@@ -5,20 +5,20 @@
 <title>Mes objectifs de l'année</title>
 <style>
   @page { size: A4; margin: 12mm; }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { font-family: "Segoe UI", Arial, sans-serif; color: #222; margin: 0; font-size: 11pt; }
   .page { page-break-after: always; padding: 4mm; }
   .page:last-child { page-break-after: auto; }
-  h1 { text-align: center; font-size: 28pt; margin: 0 0 2mm; letter-spacing: 2px; }
+  h1 { text-align: center; font-size: 28pt; margin: 0 0 2mm; letter-spacing: 2px; color: var(--titre); }
   .sub { text-align: center; color: #666; margin-bottom: 6mm; }
-  h2 { font-size: 13pt; background: #1f3a5f; color: #fff; padding: 2mm 3mm; margin: 5mm 0 2mm; border-radius: 3px; }
+  h2 { font-size: 13pt; background-color: var(--accent); color: var(--t); padding: 2mm 3mm; margin: 5mm 0 2mm; border-radius: 3px; }
   .line { border-bottom: 1px solid #999; height: 8mm; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
   .box { border: 1px solid #999; border-radius: 4px; padding: 2mm 3mm; }
   .box b { display: block; margin-bottom: 1mm; }
   table { width: 100%; border-collapse: collapse; margin-top: 2mm; }
   th, td { border: 1px solid #888; padding: 2mm; text-align: left; vertical-align: top; }
-  th { background: #e8eef6; font-size: 10pt; }
+  th { background: color-mix(in srgb, var(--accent) 12%, #fff); font-size: 10pt; }
   td { height: 11mm; }
   .check { width: 5mm; height: 5mm; border: 1.5px solid #333; display: inline-block; margin-right: 2mm; vertical-align: middle; }
   .small { font-size: 9.5pt; color: #555; }
@@ -28,13 +28,21 @@
   .no-print button { font-size: 16pt; padding: 3mm 8mm; background: #1f3a5f; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
   .no-print button:hover { background: #2c5282; }
   .no-print p { color: #555; font-size: 10pt; margin: 3mm 0 0; }
+  .no-print .outils { display: flex; gap: 4mm; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .no-print select { font: inherit; font-size: 13pt; padding: 2.5mm 3mm; border-radius: 6px; border: 1px solid #aab; }
+  .no-print a { font-size: 13pt; color: #1f3a5f; padding: 2.5mm 4mm; border: 1px solid #1f3a5f; border-radius: 6px; text-decoration: none; }
   @media print { .no-print { display: none; } }
 </style>
+<script src="themes.js"></script>
 </head>
 <body>
 
 <div class="no-print">
-  <button onclick="window.print()">🖨️ Imprimer ma feuille d'objectifs</button>
+  <div class="outils">
+    <select id="theme" title="Choisis un thème"></select>
+    <button onclick="window.print()">🖨️ Imprimer ma feuille d'objectifs</button>
+    <a id="lien" href="calendrier.html">📅 Voir le calendrier</a>
+  </div>
   <p>Feuille gratuite et réutilisable : l'année se met à jour automatiquement. Format A4, 4 pages.</p>
 </div>
 
@@ -137,6 +145,17 @@
   document.querySelectorAll('.an').forEach(e => e.textContent = an);
   document.querySelectorAll('.an-prec').forEach(e => e.textContent = an - 1);
   document.title = 'Mes objectifs ' + an;
+
+  function themer(t) {
+    appliquerTheme(t);
+    document.querySelectorAll('h2').forEach(h => {
+      h.className = t.motifObjectifs ? 'p' + t.motifObjectifs : '';
+      h.style.setProperty('--c', t.accent);
+    });
+  }
+  themer(themeActif());
+  menuThemes(document.getElementById('theme'), themer);
+  lienEntrePages(document.getElementById('lien'), 'calendrier.html');
 </script>
 </body>
 </html>
