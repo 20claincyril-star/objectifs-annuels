@@ -65,6 +65,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   .p12 { background-image: radial-gradient(rgba(255,255,255,.45) 12%, transparent 14%), radial-gradient(rgba(255,255,255,.25) 18%, transparent 20%);
          background-size: 5mm 5mm, 11mm 11mm; background-position: 0 0, 2.5mm 3mm; }
 
+  .installer.attention { animation: appel 1.1s ease-in-out 8; outline: 3px solid #fff; outline-offset: 2px; }
+  @keyframes appel { 50% { transform: scale(1.08); } }
+
   body.clair .hd, body.clair .cell.we .d, body.clair .mini th, body.clair .mini td.we, body.clair .obj { color: color-mix(in srgb, var(--c) 50%, #000); }
 
   body.eco .ribbon { display: none; }
@@ -154,6 +157,12 @@ function boutonInstaller(bouton) {
   const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const mobile = ios || /android|mobile/i.test(ua);
   bouton.hidden = dejaInstalle || location.protocol === 'file:' || !(invitationInstall || mobile);
+  const adresse = new URL(location.href);
+  if (adresse.searchParams.has('installer')) {
+    adresse.searchParams.delete('installer');
+    history.replaceState(null, '', adresse);
+    if (!bouton.hidden) { bouton.classList.add('attention'); bouton.scrollIntoView({ block: 'center' }); }
+  }
   bouton.onclick = async () => {
     if (invitationInstall) {
       invitationInstall.prompt();
@@ -162,7 +171,23 @@ function boutonInstaller(bouton) {
       invitationInstall = null;
       return;
     }
-    const integre = /FBAN|FBAV|Instagram|WhatsApp|GSA\/|; wv\)/i.test(ua);
+    const integre = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Messenger|GSA\/|; wv\)/i.test(ua);
+    if (integre) {
+      // Les navigateurs intégrés (Facebook, WhatsApp…) ne savent pas installer d'appli : on rouvre la page dans le vrai navigateur.
+      const u = new URL(location.href);
+      u.hash = '';
+      u.searchParams.set('installer', '1');
+      if (/android/i.test(ua)) {
+        location.href = 'intent://' + u.href.replace(/^https?:\/\//, '') +
+          '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u.href) + ';end';
+        return;
+      }
+      if (ios) {
+        location.href = 'x-safari-' + u.href;
+        setTimeout(() => { if (!document.hidden) alert("Touche le menu ⋯ puis « Ouvrir dans Safari », et touche à nouveau « Installer l'appli »."); }, 1500);
+        return;
+      }
+    }
     let aide;
     if (integre) aide = "Tu es dans le navigateur d'une autre appli (WhatsApp, Gmail, Facebook…), qui ne permet pas l'installation.\n\nTouche le menu ⋮ ou ⋯ puis « Ouvrir dans le navigateur » (Chrome ou Safari), et touche à nouveau « Installer l'appli ».";
     else if (ios && !/Safari/i.test(ua) || /CriOS|FxiOS|EdgiOS/i.test(ua)) aide = "Sur iPhone ou iPad :\n\n1. Touche le bouton Partager (carré avec une flèche vers le haut).\n2. Choisis « Sur l'écran d'accueil ».\n3. Touche « Ajouter ».\n\nSi tu ne le vois pas, ouvre ce lien dans Safari.";
