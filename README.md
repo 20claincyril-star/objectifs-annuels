@@ -23,8 +23,23 @@ lues dans le calendrier officiel du ministère de l'Éducation nationale
 
 Page : `calendrier.html`
 
+# Liste de courses
+
+Outil de courses gratuit, sans compte ni publicité, qui fonctionne sur téléphone et ordinateur :
+- saisie rapide (« 2 kg pommes, lait, 6 œufs »), suggestions et dictée vocale ;
+- tri automatique par rayon, qui apprend vos corrections, et ordre des rayons de votre magasin ;
+- plusieurs listes, articles essentiels, recettes avec nombre de personnes ;
+- prix, budget, total du panier et alerte de hausse de prix ;
+- mode magasin (gros boutons, écran qui reste allumé) ;
+- partage par lien, WhatsApp, SMS ou e-mail ;
+- impression de la liste ou d'un aide-mémoire à cocher pour le frigo (1 page).
+
+Les données restent dans le navigateur (rien n'est envoyé sur Internet).
+
+Page : `courses.html`
+
 # Thèmes
 
-Les deux pages partagent 7 thèmes au choix (menu « Thème ») : Original, Pastel douceur,
+Les trois pages partagent 7 thèmes au choix (menu « Thème ») : Original, Pastel douceur,
 Nature & forêt, Océan, Élégant noir & or, Arc-en-ciel (enfants) et Éco-encre (noir & blanc).
 Le choix est mémorisé et suit d'une page à l'autre. Les thèmes sont définis dans `themes.js`.

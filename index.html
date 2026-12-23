@@ -42,6 +42,7 @@
     <select id="theme" title="Choisis un thème"></select>
     <button onclick="window.print()">🖨️ Imprimer ma feuille d'objectifs</button>
     <a id="lien" href="calendrier.html">📅 Voir le calendrier</a>
+    <a id="lienCourses" href="courses.html">🛒 Liste de courses</a>
   </div>
   <p>Feuille gratuite et réutilisable : l'année se met à jour automatiquement. Format A4, 4 pages.</p>
 </div>
@@ -156,6 +157,7 @@
   themer(themeActif());
   menuThemes(document.getElementById('theme'), themer);
   lienEntrePages(document.getElementById('lien'), 'calendrier.html');
+  lienEntrePages(document.getElementById('lienCourses'), 'courses.html');
 </script>
 </body>
 </html>

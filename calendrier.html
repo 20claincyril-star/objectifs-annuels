@@ -98,6 +98,7 @@
   <select id="zone" title="Vacances scolaires"></select>
   <button class="main" onclick="imprimer()">🖨️ Imprimer</button>
   <a id="lien" href="./" class="lien">🎯 Feuille d'objectifs</a>
+  <a id="lienCourses" href="courses.html" class="lien">🛒 Courses</a>
   <small>A4 paysage · tout le calendrier = 13 pages (couverture + 12 mois)</small>
 </div>
 
@@ -342,6 +343,7 @@
   appliquerTheme(theme);
   menuThemes(document.getElementById('theme'), t => { theme = t; appliquerTheme(t); afficher(); });
   lienEntrePages(document.getElementById('lien'), './');
+  lienEntrePages(document.getElementById('lienCourses'), 'courses.html');
   menuZones();
   afficher();
   chargerVacances().then(afficher);

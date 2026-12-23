@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes courses</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: #eef1f5; color: #1d2430; font-size: 16px; }
+  button, select, input, textarea { font: inherit; }
+  button { border: 0; border-radius: 10px; padding: 9px 12px; background: #fff; color: #1d2430; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  button:hover { filter: brightness(.96); }
+  button.prim { background-color: var(--accent); color: var(--t); font-weight: 700; }
+  select, input, textarea { border: 1px solid #c9d0db; border-radius: 10px; padding: 9px 10px; background: #fff; color: #1d2430; }
+
+  .tete { background-color: var(--accent); color: var(--t); padding: 14px 14px 12px; position: sticky; top: 0; z-index: 5; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+  .tete .l1, .tete .l2 { display: flex; align-items: center; gap: 8px; max-width: 760px; margin: 0 auto; }
+  .tete .l1 { justify-content: space-between; flex-wrap: wrap; }
+  .tete .l2 { margin-top: 10px; }
+  .tete h1 { margin: 0; font-size: 22px; letter-spacing: 1px; }
+  .tete nav a { color: inherit; font-size: 13px; text-decoration: none; border: 1px solid currentColor; border-radius: 14px; padding: 3px 9px; margin-left: 4px; }
+  .tete select { flex: 1; min-width: 0; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 12px 12px 40px; }
+  #ajout { display: flex; gap: 8px; }
+  #saisie { flex: 1; min-width: 0; font-size: 17px; }
+  #micro.ecoute { background: #d9473f; color: #fff; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .55; } }
+  .raccourcis { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; }
+  .raccourcis button { white-space: nowrap; font-size: 14px; }
+
+  .budget { background: #fff; border-radius: 12px; padding: 10px 12px; margin: 8px 0 12px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .budget input { width: 86px; padding: 5px 8px; }
+  .budget .reste { margin-left: auto; font-weight: 600; }
+  .barre { flex-basis: 100%; height: 8px; background: #e3e7ee; border-radius: 4px; overflow: hidden; }
+  .barre i { display: block; height: 100%; width: 0; background-color: var(--accent); transition: width .3s; }
+  .barre.depasse i { background: #d9473f; }
+
+  .rayon { background: #fff; border-radius: 12px; margin-bottom: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .rayon h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; padding: 8px 12px; display: flex; justify-content: space-between;
+              border-left: 6px solid var(--c); color: color-mix(in srgb, var(--c) 75%, #000); background: color-mix(in srgb, var(--c) 10%, #fff); }
+  .art { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid #eef0f4; }
+  .case input { width: 24px; height: 24px; accent-color: var(--c); cursor: pointer; display: block; }
+  .corps { flex: 1; min-width: 0; cursor: pointer; }
+  .nom { font-weight: 600; }
+  .qte { margin-left: 6px; color: #4a5263; font-size: 14px; background: #eef1f5; border-radius: 8px; padding: 1px 7px; white-space: nowrap; }
+  .note { display: block; font-size: 13px; color: #6b7485; font-style: italic; }
+  .px { box-shadow: none; background: #f3f5f8; font-size: 14px; padding: 6px 9px; min-width: 70px; text-align: right; color: #4a5263; }
+  .panier .nom { text-decoration: line-through; color: #8a93a3; }
+  .vide { text-align: center; color: #6b7485; padding: 28px 10px; line-height: 1.6; }
+  .actions, .outils { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .outils select { flex: 1; min-width: 180px; }
+
+  dialog { border: 0; border-radius: 16px; padding: 18px; width: min(560px, 94vw); max-height: 88vh; overflow: auto; box-shadow: 0 10px 40px rgba(0,0,0,.3); color: #1d2430; }
+  dialog::backdrop { background: rgba(20,25,35,.45); }
+  dialog h3 { margin: 0 0 12px; }
+  dialog label { display: block; margin: 10px 0 3px; font-size: 14px; color: #4a5263; }
+  dialog input:not([type=checkbox]):not([type=radio]), dialog select, dialog textarea { width: 100%; }
+  dialog textarea { min-height: 150px; }
+  dialog .btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  dialog .aide { font-size: 13px; color: #6b7485; margin: 4px 0 0; }
+  .danger { color: #c0392b; }
+  .choix { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #eef0f4; }
+  .choix > span { flex: 1; }
+  .choix input[type=number] { width: 70px; }
+  .choix button { padding: 6px 10px; }
+
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1d2430; color: #fff; padding: 10px 14px; border-radius: 12px;
+           display: none; gap: 12px; align-items: center; z-index: 20; box-shadow: 0 4px 18px rgba(0,0,0,.3); max-width: 92vw; }
+  #toast.on { display: flex; }
+  #toast button { background: #f0b429; color: #1d2430; padding: 5px 10px; }
+
+  body.magasin .raccourcis, body.magasin .outils { display: none; }
+  body.magasin .art { padding: 14px 12px; font-size: 19px; }
+  body.magasin .case input { width: 34px; height: 34px; }
+  body.eco .tete { background: #fff !important; color: #000; border-bottom: .6mm solid #000; }
+
+  #impression { display: none; }
+  @media print {
+    body { background: #fff; font-size: 10pt; color: #000; }
+    body > *:not(#impression) { display: none !important; }
+    #impression { display: block; }
+    .imp-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; border-bottom: .6mm solid #000; padding-bottom: 2mm; margin-bottom: 4mm; }
+    .imp-tete h1 { margin: 0; font-size: 18pt; color: var(--titre); }
+    .imp-cols { column-count: 2; column-gap: 8mm; }
+    .imp-cols.trois { column-count: 3; column-gap: 6mm; font-size: 8.5pt; }
+    .imp-r { break-inside: avoid; margin-bottom: 4mm; }
+    .imp-r h3 { margin: 0 0 1mm; font-size: 9.5pt; text-transform: uppercase; letter-spacing: 1px; border-left: 1.6mm solid var(--c); padding-left: 2mm; color: #000; }
+    .imp-r ul { list-style: none; margin: 0; padding: 0; }
+    .imp-r li { display: flex; align-items: flex-end; gap: 2mm; padding: .8mm 0; border-bottom: .25mm solid #000; min-height: 5.6mm; }
+    .imp-cols.trois .imp-r { margin-bottom: 3mm; }
+    .imp-cols.trois .imp-r li { min-height: 4.4mm; padding: .4mm 0; }
+    .imp-r .bx { width: 3.4mm; height: 3.4mm; border: .4mm solid #000; flex: none; margin-bottom: .3mm; }
+    .imp-r .q { font-style: italic; }
+    .imp-r .p { margin-left: auto; }
+    .imp-pied { margin-top: 4mm; border-top: .4mm solid #000; padding-top: 2mm; display: flex; justify-content: space-between; }
+  }
+</style>
+<script src="themes.js"></script>
+</head>
+<body>
+
+<header class="tete" id="tete">
+  <div class="l1">
+    <h1>🛒 Mes courses</h1>
+    <nav><a id="lienObj" href="./">🎯 Objectifs</a><a id="lienCal" href="calendrier.html">📅 Calendrier</a></nav>
+  </div>
+  <div class="l2">
+    <select id="liste" title="Choisir une liste"></select>
+    <button id="btnListes" title="Renommer, créer ou supprimer une liste">✎ Listes</button>
+    <button id="btnMagasin">🏪 Mode magasin</button>
+  </div>
+</header>
+
+<main>
+  <form id="ajout" autocomplete="off">
+    <input id="saisie" list="catalogue" placeholder="Ex : 2 kg pommes, lait, 6 œufs" enterkeyhint="done" aria-label="Ajouter un article">
+    <button type="button" id="micro" title="Dicter ma liste">🎤</button>
+    <button type="submit" class="prim">Ajouter</button>
+    <datalist id="catalogue"></datalist>
+  </form>
+
+  <div class="raccourcis">
+    <button data-ouvre="dlgEssentiels">⭐ Mes essentiels</button>
+    <button data-ouvre="dlgRecettes">📖 Recettes</button>
+    <button data-ouvre="dlgColler">📋 Coller une liste</button>
+    <button data-ouvre="dlgRayons">↕️ Ordre des rayons</button>
+  </div>
+
+  <div class="budget">
+    <label>Budget <input id="budget" type="number" min="0" step="1" inputmode="decimal"> €</label>
+    <span>Estimation <b id="totEst">0,00 €</b></span>
+    <span>Panier <b id="totPan">0,00 €</b></span>
+    <span class="reste" id="reste"></span>
+    <div class="barre" id="barreFond"><i id="barre"></i></div>
+  </div>
+
+  <div id="vide" class="vide">Ta liste est vide.<br>Écris un article ci-dessus, dicte-le avec 🎤,<br>ou ajoute tes ⭐ essentiels ou une 📖 recette.</div>
+  <div id="rayons"></div>
+
+  <div class="actions">
+    <button id="btnDecocher">↩️ Tout décocher</button>
+    <button id="btnRetirer">🗑️ Retirer les articles cochés</button>
+  </div>
+  <div class="outils">
+    <button id="btnPartager" class="prim">📤 Partager</button>
+    <button data-ouvre="dlgImprimer">🖨️ Imprimer</button>
+    <select id="theme" title="Choisis un thème"></select>
+  </div>
+</main>
+
+<div id="impression"></div>
+<div id="toast"><span id="toastTxt"></span><button id="toastBtn">Annuler</button></div>
+
+<dialog id="dlgArticle">
+  <form method="dialog">
+    <h3>Modifier l'article</h3>
+    <label>Article <input id="aNom" required></label>
+    <label>Quantité <input id="aQte" placeholder="ex : 2, 1 kg, 6 pots"></label>
+    <label>Rayon <select id="aRayon"></select></label>
+    <p class="aide">Si tu changes le rayon, il sera retenu pour la prochaine fois.</p>
+    <label>Prix de la ligne (€) <input id="aPrix" type="number" min="0" step="0.01" inputmode="decimal"></label>
+    <p class="aide" id="aHisto"></p>
+    <label>Note <input id="aNote" placeholder="ex : marque, promo, bio…"></label>
+    <label style="display:flex;gap:8px;align-items:center"><input id="aEss" type="checkbox"> Garder dans mes ⭐ essentiels</label>
+    <div class="btns">
+      <button type="button" id="aSuppr" class="danger">Supprimer</button>
+      <button value="annuler">Fermer</button>
+      <button type="button" id="aOk" class="prim">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgEssentiels">
+  <h3>⭐ Mes essentiels</h3>
+  <p class="aide">Tes produits habituels. Coche ceux à racheter, puis ajoute-les d'un coup.</p>
+  <div id="essListe"></div>
+  <form id="essAjout" style="display:flex;gap:8px;margin-top:10px"><input id="essNom" placeholder="Nouvel essentiel" style="flex:1"><button class="prim">+</button></form>
+  <div class="btns"><button onclick="this.closest('dialog').close()">Fermer</button><button id="essOk" class="prim">Ajouter la sélection</button></div>
+</dialog>
+
+<dialog id="dlgRecettes">
+  <div id="recVue">
+    <h3>📖 Recettes</h3>
+    <p class="aide">Choisis le nombre de personnes : les quantités s'adaptent et les ingrédients identiques s'additionnent.</p>
+    <div id="recListe"></div>
+    <div class="btns"><button onclick="this.closest('dialog').close()">Fermer</button><button id="recNouvelle" class="prim">+ Nouvelle recette</button></div>
+  </div>
+  <div id="recEdit" hidden>
+    <h3>Recette</h3>
+    <label>Nom <input id="rNom"></label>
+    <label>Pour combien de personnes ? <input id="rPortions" type="number" min="1" value="4"></label>
+    <label>Ingrédients (un par ligne, ex : « 500 g riz », « 2 oignons »)<textarea id="rIngr"></textarea></label>
+    <div class="btns"><button id="rSuppr" class="danger">Supprimer</button><button id="rRetour">Retour</button><button id="rOk" class="prim">Enregistrer</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgColler">
+  <h3>📋 Coller une liste</h3>
+  <p class="aide">Colle une liste reçue par message, une ligne ou une virgule par article. Les puces (-, •) sont ignorées.</p>
+  <textarea id="colTexte" placeholder="lait&#10;2 baguettes&#10;- 1 kg tomates"></textarea>
+  <div class="btns"><button onclick="this.closest('dialog').close()">Fermer</button><button id="colOk" class="prim">Ajouter</button></div>
+</dialog>
+
+<dialog id="dlgRayons">
+  <h3>↕️ Ordre des rayons</h3>
+  <p class="aide">Range les rayons dans l'ordre où tu les parcours dans ton magasin.</p>
+  <div id="rayListe"></div>
+  <div class="btns"><button id="rayDefaut">Ordre par défaut</button><button class="prim" onclick="this.closest('dialog').close()">Terminé</button></div>
+</dialog>
+
+<dialog id="dlgListes">
+  <h3>✎ Mes listes</h3>
+  <label>Nom de la liste actuelle <input id="lNom"></label>
+  <div class="btns">
+    <button id="lSuppr" class="danger">Supprimer cette liste</button>
+    <button id="lNouvelle">+ Nouvelle liste</button>
+    <button id="lOk" class="prim">Enregistrer</button>
+  </div>
+</dialog>
+
+<dialog id="dlgPartager">
+  <h3>📤 Partager la liste</h3>
+  <p class="aide">La personne qui ouvre le lien peut ajouter ta liste à la sienne. Aucun compte n'est nécessaire.</p>
+  <label>Lien <input id="pLien" readonly></label>
+  <div class="btns" style="justify-content:flex-start">
+    <button id="pCopier">🔗 Copier le lien</button>
+    <button id="pTexte">📝 Copier en texte</button>
+    <button id="pWhatsapp">💬 WhatsApp</button>
+    <button id="pSms">✉️ SMS</button>
+    <button id="pMail">📧 E-mail</button>
+    <button id="pNatif" hidden>📱 Autre appli</button>
+  </div>
+  <div class="btns"><button class="prim" onclick="this.closest('dialog').close()">Fermer</button></div>
+</dialog>
+
+<dialog id="dlgImprimer">
+  <h3>🖨️ Imprimer</h3>
+  <label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="imp" value="liste" checked> <span><b>Ma liste actuelle</b><br><span class="aide">Classée par rayon, avec des cases à cocher et des lignes libres.</span></span></label>
+  <label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="imp" value="memo"> <span><b>Aide-mémoire vierge</b><br><span class="aide">Une page de produits courants à cocher, à afficher sur le frigo.</span></span></label>
+  <p class="aide">Pour une imprimante sans couleur, choisis le thème « Éco-encre ».</p>
+  <div class="btns"><button onclick="this.closest('dialog').close()">Fermer</button><button id="impOk" class="prim">Imprimer</button></div>
+</dialog>
+
+<dialog id="dlgImport">
+  <h3>📥 Liste reçue</h3>
+  <p id="impTexte"></p>
+  <div class="btns">
+    <button id="impIgnorer">Ignorer</button>
+    <button id="impNouvelle">Nouvelle liste</button>
+    <button id="impAjouter" class="prim">Ajouter à ma liste</button>
+  </div>
+</dialog>
+
+<script>
+  const RAYONS = [
+    ['fl', 'Fruits & légumes', '🥕'], ['bo', 'Boulangerie', '🥖'], ['vi', 'Boucherie & poissonnerie', '🥩'], ['cr', 'Crèmerie & œufs', '🧀'],
+    ['ch', 'Charcuterie & traiteur', '🥓'], ['es', 'Épicerie salée', '🍝'], ['su', 'Épicerie sucrée', '🍪'], ['sg', 'Surgelés', '❄️'],
+    ['bs', 'Boissons', '🧃'], ['be', 'Bébé', '🍼'], ['hy', 'Hygiène & beauté', '🧴'], ['en', 'Entretien & maison', '🧽'],
+    ['an', 'Animaux', '🐾'], ['au', 'Autres', '📦']
+  ];
+  const RAYON = Object.fromEntries(RAYONS.map(r => [r[0], r]));
+
+  // Produits courants par rayon, du plus fréquent au moins fréquent.
+  const CATALOGUE = {
+    fl: 'pommes,bananes,tomates,salade,carottes,oignons,pommes de terre,citrons,ail,courgettes,concombre,poivrons,avocats,oranges,ananas,mangues,'
+      + 'gingembre,piment,thym,persil,coriandre,ciboulette,cives,échalotes,champignons,brocoli,chou,chou-fleur,aubergines,haricots verts,épinards,'
+      + 'poireaux,patates douces,manioc,songe,citrouille,chouchou,brèdes,letchis,papayes,fruits de la passion,poires,raisin,fraises,kiwis,'
+      + 'clémentines,melon,pastèque,radis,betterave,maïs,menthe,basilic,fruits,légumes',
+    bo: 'pain,baguette,pain de mie,croissants,pains au chocolat,brioche,pain complet,biscottes,tortillas,galettes',
+    vi: 'poulet,viande hachée,steak haché,bœuf,porc,côtes de porc,escalopes,dinde,canard,agneau,cabri,saucisses,poisson,saumon,thon frais,'
+      + 'cabillaud,espadon,crevettes,morue,viande',
+    cr: 'lait,œufs,beurre,yaourts,fromage,emmental râpé,crème fraîche,fromage blanc,mozzarella,parmesan,camembert,comté,chèvre,petits suisses,'
+      + 'desserts lactés,crème dessert,lait végétal',
+    ch: 'jambon,saucisses fumées,lardons,boucané,saucisson,chorizo,pâté,rillettes,blanc de poulet,surimi,pâte feuilletée,pâte brisée,'
+      + 'pâte à pizza,pizza fraîche,taboulé,quiche,achards',
+    es: 'pâtes,riz,huile,sel,poivre,vinaigre,tomates concassées,concentré de tomate,sauce tomate,thon,thon en boîte,sardines,maïs doux,'
+      + 'lentilles,grains,haricots rouges,pois chiches,curcuma,safran,massalé,cumin,épices,bouillon,soupe,ketchup,mayonnaise,moutarde,'
+      + 'lait de coco,nouilles,semoule,purée,sauce soja,olives,cornichons,chips,cacahuètes,biscuits apéritif,conserves',
+    su: 'café,thé,sucre,farine,céréales,chocolat,confiture,miel,biscuits,pâte à tartiner,compote,gâteaux,levure,vanille,cacao,'
+      + 'sucre de canne,lait concentré,fruits secs,bonbons',
+    sg: 'glaces,légumes surgelés,frites,poisson pané,pizza surgelée,nuggets,fruits surgelés,petits pois,glaçons',
+    bs: 'eau,eau gazeuse,jus d\'orange,jus de fruits,sirop,soda,cola,limonade,bière,vin,rhum,thé glacé',
+    be: 'couches,lingettes,lait infantile,petits pots,compotes bébé,liniment',
+    hy: 'papier toilette,dentifrice,brosse à dents,shampoing,gel douche,savon,déodorant,mouchoirs,coton,coton-tiges,rasoirs,'
+      + 'protections hygiéniques,crème solaire,anti-moustique,après-shampoing,crème hydratante',
+    en: 'liquide vaisselle,éponges,lessive,essuie-tout,sacs poubelle,adoucissant,papier aluminium,film alimentaire,nettoyant multi-usage,'
+      + 'javel,tablettes lave-vaisselle,piles,ampoules,allumettes,bougies,insecticide,serpillière',
+    an: 'croquettes,pâtée,litière,friandises animaux',
+    au: ''
+  };
+  // Nombre de produits de chaque rayon sur l'aide-mémoire imprimable (une page A4).
+  const FICHE = { fl: 14, bo: 4, vi: 7, cr: 8, ch: 6, es: 13, su: 9, sg: 5, bs: 7, be: 4, hy: 8, en: 8, an: 3, au: 0 };
+
+  const ESSENTIELS = ['Lait', 'Pain', 'Œufs', 'Beurre', 'Riz', 'Pâtes', 'Café', 'Sucre', 'Huile', 'Eau', 'Papier toilette', 'Liquide vaisselle'];
+  const RECETTES = [
+    { nom: 'Rougail saucisses', portions: 4, ingredients: '8 saucisses fumées\n4 tomates\n2 oignons\n4 gousses ail\n1 morceau gingembre\n1 piment\n1 bouquet thym\n500 g riz\n250 g grains' },
+    { nom: 'Cari poulet', portions: 4, ingredients: '1,2 kg poulet\n3 tomates\n2 oignons\n4 gousses ail\n1 morceau gingembre\n1 sachet curcuma\n1 bouquet thym\n500 g riz' },
+    { nom: 'Pâtes bolognaise', portions: 4, ingredients: '500 g pâtes\n400 g viande hachée\n1 oignon\n2 carottes\n800 g tomates concassées\n80 g parmesan' },
+    { nom: 'Salade de riz', portions: 4, ingredients: '300 g riz\n2 boîtes thon\n1 boîte maïs doux\n4 tomates\n4 œufs\n1 poivron' },
+    { nom: 'Crêpes', portions: 4, ingredients: '250 g farine\n4 œufs\n50 cl lait\n50 g beurre\n1 sachet sucre vanillé' }
+  ];
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const euros = n => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+  const nb = s => parseFloat(String(s).replace(',', '.'));
+  const fmtNb = n => String(Math.round(n * 100) / 100).replace('.', ',');
+
+  const norm = s => s.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const sing = s => s.split(' ').map(w => w.length > 3 ? w.replace(/[sx]$/, '') : w).join(' ');
+  const cleNom = s => sing(norm(s));
+
+  const DICO = {};
+  RAYONS.forEach(([id]) => CATALOGUE[id].split(',').filter(Boolean).forEach(n => { const k = cleNom(n); if (!(k in DICO)) DICO[k] = id; }));
+  const CLES = Object.keys(DICO).sort((a, b) => b.length - a.length);
+
+  // ---------- Données enregistrées dans le navigateur ----------
+  const STOCKAGE = 'courses-v1';
+  function etatNeuf() {
+    return {
+      listes: [{ id: uid(), nom: 'Supermarché', budget: null, items: [] }], active: 0,
+      ordre: RAYONS.map(r => r[0]), appris: {}, prix: {}, connus: [],
+      essentiels: ESSENTIELS.slice(), recettes: RECETTES.map(r => ({ id: uid(), ...r }))
+    };
+  }
+  let E = null;
+  try { E = JSON.parse(localStorage.getItem(STOCKAGE)); } catch (e) {}
+  if (!E || !Array.isArray(E.listes) || !E.listes.length) E = etatNeuf();
+  RAYONS.forEach(([id]) => { if (!E.ordre.includes(id)) E.ordre.push(id); });
+  if (!(E.active >= 0 && E.active < E.listes.length)) E.active = 0;
+  const sauver = () => { try { localStorage.setItem(STOCKAGE, JSON.stringify(E)); } catch (e) {} };
+  const liste = () => E.listes[E.active];
+
+  let theme = themeActif();
+  const couleurRayon = r => theme.couleurs[Math.max(0, RAYONS.findIndex(x => x[0] === r)) % 12];
+
+  // ---------- Compréhension de la saisie ----------
+  function rayonDe(nom) {
+    const k = cleNom(nom);
+    if (E.appris[k]) return E.appris[k];
+    if (DICO[k]) return DICO[k];
+    const t = ' ' + k + ' ';
+    const c = CLES.find(c => t.includes(' ' + c + ' '));
+    return c ? DICO[c] : 'au';
+  }
+
+  const MOTS_NB = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, douze: 12 };
+  const UNITES = 'kg|kilos?|g|gr|grammes?|l|litres?|cl|ml|x|lots?|paquets?|bo[iî]tes?|bouteilles?|sachets?|pots?|tranches?|gousses?|bouquets?|'
+               + 'morceaux|morceau|bottes?|barquettes?|filets?|briques?|rouleaux|rouleau|packs?|tablettes?|douzaines?|canettes?|pi[eè]ces?|t[eê]tes?|'
+               + 'branches?|grappes?|r[ée]gimes?|sacs?|cuill[eè]res?|c\\.';
+  const RE_QTE = new RegExp(`^(\\d+(?:[.,]\\d+)?|${Object.keys(MOTS_NB).join('|')})\\s*(${UNITES})?\\s+(?:de |des |du |d'|d’)?(.+)$`, 'i');
+
+  function analyser(txt) {
+    txt = txt.trim().replace(/\s+/g, ' ');
+    let m = txt.match(RE_QTE);
+    if (m) return { nom: m[3].trim(), qte: (MOTS_NB[m[1].toLowerCase()] ?? m[1]) + (m[2] ? ' ' + m[2].toLowerCase() : '') };
+    m = txt.match(/^(.+?)\s*[x×]\s*(\d+)$/i);
+    if (m) return { nom: m[1].trim(), qte: m[2] };
+    return { nom: txt, qte: '' };
+  }
+
+  function fusionQte(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    const pa = a.match(/^([\d.,]+)\s*(.*)$/), pb = b.match(/^([\d.,]+)\s*(.*)$/);
+    if (pa && pb && pa[2] === pb[2]) return fmtNb(nb(pa[1]) + nb(pb[1])) + (pa[2] ? ' ' + pa[2] : '');
+    return a + ' + ' + b;
+  }
+
+  function echelle(qte, f) {
+    if (!qte || f === 1) return qte;
+    const m = qte.match(/^([\d.,]+)\s*(.*)$/);
+    if (!m) return qte;
+    let x = nb(m[1]) * f;
+    if (/^(g|gr|grammes?|ml)$/i.test(m[2])) x = Math.max(5, Math.round(x / 5) * 5);
+    else if (/^(kg|kilos?|l|litres?|cl)$/i.test(m[2])) x = Math.round(x * 10) / 10;
+    else x = Math.max(1, Math.ceil(x - 0.05));
+    return fmtNb(x) + (m[2] ? ' ' + m[2] : '');
+  }
+
+  function ajouterArticle(nom, qte = '', o = {}) {
+    nom = cap(nom.trim());
+    if (!nom) return false;
+    const L = liste(), k = cleNom(nom);
+    const deja = L.items.find(i => !i.coche && cleNom(i.nom) === k);
+    if (deja) { deja.qte = fusionQte(deja.qte, qte); return true; }
+    const h = E.prix[k];
+    L.items.push({ id: uid(), nom, qte, rayon: rayonDe(nom), prix: h && h.length ? h[h.length - 1].p : null, note: o.note || '', coche: false });
+    if (!E.connus.some(n => cleNom(n) === k)) { E.connus.unshift(nom); E.connus = E.connus.slice(0, 300); }
+    return true;
+  }
+
+  function ajouterTexte(txt, voix) {
+    const morceaux = txt.split(voix ? /,(?!\d)|;|\n| et | puis /i : /,(?!\d)|;|\n/)
+                        .map(s => s.replace(/^\s*[-•*☐□▢◻]\s*/, '').trim()).filter(Boolean);
+    let n = 0;
+    morceaux.forEach(s => { const a = analyser(s); if (ajouterArticle(a.nom, a.qte)) n++; });
+    rendre();
+    if (n) toast(n === 1 ? '1 article ajouté' : n + ' articles ajoutés');
+    return n;
+  }
+
+  // ---------- Affichage ----------
+  const ligne = i => `<div class="art" data-id="${i.id}">
+      <label class="case"><input type="checkbox" ${i.coche ? 'checked' : ''} aria-label="Acheté"></label>
+      <div class="corps" data-edit><span class="nom">${esc(i.nom)}</span>${i.qte ? `<span class="qte">${esc(i.qte)}</span>` : ''}${i.note ? `<span class="note">${esc(i.note)}</span>` : ''}</div>
+      <button class="px" data-edit>${i.prix != null ? euros(i.prix) + (i.tendance ? ' ' + i.tendance : '') : '+ prix'}</button>
+    </div>`;
+
+  function rendre() {
+    const L = liste();
+    $('liste').innerHTML = E.listes.map((l, i) => `<option value="${i}">${esc(l.nom)} (${l.items.filter(x => !x.coche).length})</option>`).join('');
+    $('liste').value = E.active;
+    if (document.activeElement !== $('budget')) $('budget').value = L.budget ?? '';
+    const restants = L.items.filter(i => !i.coche), pris = L.items.filter(i => i.coche);
+    let h = '';
+    E.ordre.forEach(r => {
+      const its = restants.filter(i => (RAYON[i.rayon] ? i.rayon : 'au') === r);
+      if (!its.length) return;
+      const [, nom, emo] = RAYON[r];
+      h += `<section class="rayon" style="--c:${couleurRayon(r)}"><h2><span>${emo} ${nom}</span><span>${its.length}</span></h2>${its.map(ligne).join('')}</section>`;
+    });
+    if (pris.length) h += `<section class="rayon panier" style="--c:#7a8496"><h2><span>✅ Dans le panier</span><span>${pris.length}</span></h2>${pris.map(ligne).join('')}</section>`;
+    $('rayons').innerHTML = h;
+    $('vide').hidden = L.items.length > 0;
+    const est = L.items.reduce((s, i) => s + (i.prix || 0), 0), pan = pris.reduce((s, i) => s + (i.prix || 0), 0), b = L.budget;
+    $('totEst').textContent = euros(est);
+    $('totPan').textContent = euros(pan);
+    $('barre').style.width = b ? Math.min(100, est / b * 100) + '%' : '0';
+    $('barreFond').classList.toggle('depasse', !!b && est > b);
+    $('reste').textContent = !b ? '' : est > b ? `⚠️ Dépassement de ${euros(est - b)}` : `Reste ${euros(b - est)}`;
+    $('tete').className = 'tete ' + (theme.motifObjectifs ? 'p' + theme.motifObjectifs : '');
+    sauver();
+  }
+
+  function remplirCatalogue() {
+    const noms = new Map();
+    [...E.connus, ...E.essentiels, ...RAYONS.flatMap(([id]) => CATALOGUE[id].split(',').filter(Boolean).map(cap))]
+      .forEach(n => { const k = cleNom(n); if (!noms.has(k)) noms.set(k, n); });
+    $('catalogue').innerHTML = [...noms.values()].map(n => `<option value="${esc(n)}">`).join('');
+  }
+
+  let annulation = null, minuteur = null;
+  function toast(msg, annuler) {
+    $('toastTxt').textContent = msg;
+    annulation = annuler || null;
+    $('toastBtn').hidden = !annuler;
+    $('toast').classList.add('on');
+    clearTimeout(minuteur);
+    minuteur = setTimeout(() => $('toast').classList.remove('on'), annuler ? 6000 : 2500);
+  }
+  $('toastBtn').onclick = () => { if (annulation) annulation(); $('toast').classList.remove('on'); rendre(); };
+  const instantane = () => { const L = liste(), copie = JSON.parse(JSON.stringify(L.items)); return () => { L.items = copie; }; };
+
+  // ---------- Ajout ----------
+  $('ajout').onsubmit = e => { e.preventDefault(); const v = $('saisie').value; if (v.trim()) { ajouterTexte(v, false); remplirCatalogue(); } $('saisie').value = ''; $('saisie').focus(); };
+
+  const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Reco) $('micro').hidden = true;
+  else $('micro').onclick = () => {
+    const r = new Reco();
+    r.lang = 'fr-FR';
+    r.interimResults = false;
+    $('micro').classList.add('ecoute');
+    r.onresult = e => { ajouterTexte(e.results[0][0].transcript, true); remplirCatalogue(); };
+    r.onerror = () => toast('Dictée impossible : vérifie l\'accès au micro.');
+    r.onend = () => $('micro').classList.remove('ecoute');
+    r.start();
+  };
+
+  // ---------- Liste : cocher, modifier ----------
+  $('rayons').addEventListener('change', e => {
+    const art = e.target.closest('.art');
+    if (!art) return;
+    const it = liste().items.find(i => i.id === art.dataset.id);
+    if (it) { it.coche = e.target.checked; rendre(); }
+  });
+  $('rayons').addEventListener('click', e => {
+    const cible = e.target.closest('[data-edit]');
+    if (cible) ouvrirArticle(cible.closest('.art').dataset.id);
+  });
+
+  let enEdition = null;
+  $('aRayon').innerHTML = RAYONS.map(([id, nom, emo]) => `<option value="${id}">${emo} ${nom}</option>`).join('');
+  function ouvrirArticle(id) {
+    const it = liste().items.find(i => i.id === id);
+    if (!it) return;
+    enEdition = it;
+    $('aNom').value = it.nom; $('aQte').value = it.qte; $('aRayon').value = RAYON[it.rayon] ? it.rayon : 'au';
+    $('aPrix').value = it.prix ?? ''; $('aNote').value = it.note || '';
+    $('aEss').checked = E.essentiels.some(n => cleNom(n) === cleNom(it.nom));
+    const h = E.prix[cleNom(it.nom)] || [];
+    $('aHisto').textContent = h.length ? 'Prix précédents : ' + h.slice(-4).map(x => `${euros(x.p)} (${new Date(x.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })})`).join(' · ') : '';
+    $('dlgArticle').showModal();
+  }
+  $('aOk').onclick = () => {
+    const it = enEdition;
+    if (!it || !$('aNom').value.trim()) return;
+    it.nom = cap($('aNom').value.trim());
+    it.qte = $('aQte').value.trim();
+    const k = cleNom(it.nom), r = $('aRayon').value;
+    if (r !== rayonDe(it.nom)) E.appris[k] = r;
+    it.rayon = r;
+    const v = $('aPrix').value, p = v === '' ? null : Math.round(nb(v) * 100) / 100;
+    if (p != null && p !== it.prix) {
+      const h = E.prix[k] || [], avant = h.length ? h[h.length - 1].p : null;
+      it.tendance = avant != null && p !== avant ? (p > avant ? '↑' : '↓') : '';
+      h.push({ p, d: Date.now() });
+      E.prix[k] = h.slice(-10);
+    }
+    it.prix = p;
+    it.note = $('aNote').value.trim();
+    const ess = E.essentiels.findIndex(n => cleNom(n) === k);
+    if ($('aEss').checked && ess < 0) E.essentiels.push(it.nom);
+    if (!$('aEss').checked && ess >= 0) E.essentiels.splice(ess, 1);
+    $('dlgArticle').close();
+    rendre();
+  };
+  $('aSuppr').onclick = () => {
+    const L = liste(), annuler = instantane();
+    L.items = L.items.filter(i => i !== enEdition);
+    $('dlgArticle').close();
+    rendre();
+    toast('Article supprimé', annuler);
+  };
+
+  $('btnDecocher').onclick = () => { const annuler = instantane(); liste().items.forEach(i => i.coche = false); rendre(); toast('Tout est décoché', annuler); };
+  $('btnRetirer').onclick = () => {
+    const L = liste(), n = L.items.filter(i => i.coche).length;
+    if (!n) return toast('Aucun article coché');
+    const annuler = instantane();
+    L.items = L.items.filter(i => !i.coche);
+    rendre();
+    toast(n + ' article(s) retiré(s)', annuler);
+  };
+  $('budget').oninput = () => { const v = $('budget').value; liste().budget = v === '' ? null : nb(v); rendre(); };
+
+  // ---------- Listes ----------
+  $('liste').onchange = () => { E.active = +$('liste').value; rendre(); };
+  $('btnListes').onclick = () => { $('lNom').value = liste().nom; $('dlgListes').showModal(); };
+  $('lOk').onclick = () => { if ($('lNom').value.trim()) liste().nom = $('lNom').value.trim(); $('dlgListes').close(); rendre(); };
+  $('lNouvelle').onclick = () => {
+    const nom = prompt('Nom de la nouvelle liste (ex : Marché forain, Pharmacie) :');
+    if (!nom || !nom.trim()) return;
+    E.listes.push({ id: uid(), nom: nom.trim(), budget: null, items: [] });
+    E.active = E.listes.length - 1;
+    $('dlgListes').close();
+    rendre();
+  };
+  $('lSuppr').onclick = () => {
+    if (E.listes.length === 1) return toast('Il faut garder au moins une liste');
+    if (!confirm(`Supprimer la liste « ${liste().nom} » ?`)) return;
+    E.listes.splice(E.active, 1);
+    E.active = 0;
+    $('dlgListes').close();
+    rendre();
+  };
+
+  // ---------- Mode magasin : gros boutons et écran toujours allumé ----------
+  let verrou = null;
+  async function garderEcran(oui) {
+    try {
+      if (oui && 'wakeLock' in navigator) verrou = await navigator.wakeLock.request('screen');
+      else if (!oui && verrou) { await verrou.release(); verrou = null; }
+    } catch (e) {}
+  }
+  $('btnMagasin').onclick = () => {
+    const oui = document.body.classList.toggle('magasin');
+    $('btnMagasin').textContent = oui ? '✖ Quitter le mode magasin' : '🏪 Mode magasin';
+    garderEcran(oui);
+    if (oui) toast('Mode magasin : écran gardé allumé, coche au fur et à mesure');
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && document.body.classList.contains('magasin')) garderEcran(true);
+  });
+
+  // ---------- Fenêtres ----------
+  document.querySelectorAll('[data-ouvre]').forEach(b => b.onclick = () => {
+    const d = $(b.dataset.ouvre);
+    ({ dlgEssentiels: rendreEssentiels, dlgRecettes: rendreRecettes, dlgRayons: rendreRayons, dlgColler: () => $('colTexte').value = '' })[d.id]?.();
+    d.showModal();
+  });
+
+  function rendreEssentiels() {
+    const L = liste();
+    $('essListe').innerHTML = E.essentiels.map((n, i) => {
+      const present = L.items.some(x => !x.coche && cleNom(x.nom) === cleNom(n));
+      return `<label class="choix"><input type="checkbox" data-i="${i}" ${present ? '' : 'checked'}><span>${esc(n)}${present ? ' <small>(déjà dans la liste)</small>' : ''}</span><button type="button" data-retire="${i}" title="Retirer des essentiels">✕</button></label>`;
+    }).join('') || '<p class="aide">Aucun essentiel pour l\'instant.</p>';
+  }
+  $('essListe').onclick = e => {
+    const b = e.target.closest('[data-retire]');
+    if (b) { e.preventDefault(); E.essentiels.splice(+b.dataset.retire, 1); sauver(); rendreEssentiels(); }
+  };
+  $('essAjout').onsubmit = e => { e.preventDefault(); const n = cap($('essNom').value.trim()); if (n) { E.essentiels.push(n); $('essNom').value = ''; sauver(); rendreEssentiels(); } };
+  $('essOk').onclick = () => {
+    let n = 0;
+    $('essListe').querySelectorAll('input:checked').forEach(c => { if (ajouterArticle(E.essentiels[+c.dataset.i])) n++; });
+    $('dlgEssentiels').close();
+    rendre();
+    toast(n + ' essentiel(s) ajouté(s)');
+  };
+
+  let recetteEditee = null;
+  function rendreRecettes() {
+    $('recVue').hidden = false; $('recEdit').hidden = true;
+    $('recListe').innerHTML = E.recettes.map(r => `<div class="choix" data-id="${r.id}"><span><b>${esc(r.nom)}</b><br><small>${r.ingredients.split('\n').filter(Boolean).length} ingrédients</small></span>
+        <input type="number" min="1" value="${r.portions}" title="Nombre de personnes"> pers.
+        <button data-ajoute class="prim">+ Ajouter</button><button data-modifie title="Modifier">✎</button></div>`).join('');
+  }
+  $('recListe').onclick = e => {
+    const ligneR = e.target.closest('.choix');
+    if (!ligneR) return;
+    const r = E.recettes.find(x => x.id === ligneR.dataset.id);
+    if (e.target.closest('[data-modifie]')) return editerRecette(r);
+    if (!e.target.closest('[data-ajoute]')) return;
+    const pers = Math.max(1, +ligneR.querySelector('input').value || r.portions), f = pers / r.portions;
+    let n = 0;
+    r.ingredients.split('\n').map(s => s.trim()).filter(Boolean).forEach(s => {
+      const a = analyser(s);
+      if (ajouterArticle(a.nom, echelle(a.qte, f), { note: r.nom })) n++;
+    });
+    $('dlgRecettes').close();
+    rendre();
+    toast(`${r.nom} (${pers} pers.) : ${n} ingrédients ajoutés`);
+  };
+  function editerRecette(r) {
+    recetteEditee = r || null;
+    $('rNom').value = r ? r.nom : ''; $('rPortions').value = r ? r.portions : 4; $('rIngr').value = r ? r.ingredients : '';
+    $('rSuppr').hidden = !r;
+    $('recVue').hidden = true; $('recEdit').hidden = false;
+  }
+  $('recNouvelle').onclick = () => editerRecette(null);
+  $('rRetour').onclick = rendreRecettes;
+  $('rOk').onclick = () => {
+    const nom = $('rNom').value.trim();
+    if (!nom) return toast('Donne un nom à la recette');
+    const donnees = { nom, portions: Math.max(1, +$('rPortions').value || 4), ingredients: $('rIngr').value.trim() };
+    if (recetteEditee) Object.assign(recetteEditee, donnees); else E.recettes.push({ id: uid(), ...donnees });
+    sauver();
+    rendreRecettes();
+  };
+  $('rSuppr').onclick = () => { if (confirm('Supprimer cette recette ?')) { E.recettes = E.recettes.filter(x => x !== recetteEditee); sauver(); rendreRecettes(); } };
+
+  $('colOk').onclick = () => { ajouterTexte($('colTexte').value, false); remplirCatalogue(); $('dlgColler').close(); };
+
+  function rendreRayons() {
+    $('rayListe').innerHTML = E.ordre.map((r, i) => `<div class="choix"><span>${RAYON[r][2]} ${RAYON[r][1]}</span>
+        <button data-monte="${i}" ${i ? '' : 'disabled'}>↑</button><button data-descend="${i}" ${i < E.ordre.length - 1 ? '' : 'disabled'}>↓</button></div>`).join('');
+  }
+  $('rayListe').onclick = e => {
+    const m = e.target.closest('[data-monte]'), d = e.target.closest('[data-descend]');
+    const i = m ? +m.dataset.monte : d ? +d.dataset.descend : -1, j = m ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= E.ordre.length) return;
+    [E.ordre[i], E.ordre[j]] = [E.ordre[j], E.ordre[i]];
+    rendreRayons(); rendre();
+  };
+  $('rayDefaut').onclick = () => { E.ordre = RAYONS.map(r => r[0]); rendreRayons(); rendre(); };
+
+  // ---------- Partage par lien (la liste voyage dans le lien, sans serveur) ----------
+  const PAGE_PUBLIQUE = 'https://20claincyril-star.github.io/objectifs-annuels/courses.html';
+  async function encoder(obj) {
+    let octets = new TextEncoder().encode(JSON.stringify(obj)), prefixe = 'j';
+    if (window.CompressionStream) {
+      try {
+        const flux = new Blob([octets]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        octets = new Uint8Array(await new Response(flux).arrayBuffer()); prefixe = 'z';
+      } catch (e) {}
+    }
+    let bin = '';
+    octets.forEach(o => bin += String.fromCharCode(o));
+    return prefixe + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  async function decoder(s) {
+    let octets = Uint8Array.from(atob(s.slice(1).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    if (s[0] === 'z') {
+      const flux = new Blob([octets]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      octets = new Uint8Array(await new Response(flux).arrayBuffer());
+    }
+    return JSON.parse(new TextDecoder().decode(octets));
+  }
+  function texteListe() {
+    const L = liste(), restants = L.items.filter(i => !i.coche);
+    let t = `🛒 ${L.nom}\n`;
+    E.ordre.forEach(r => {
+      const its = restants.filter(i => i.rayon === r);
+      if (its.length) t += `\n${RAYON[r][1]}\n` + its.map(i => `- ${i.nom}${i.qte ? ' (' + i.qte + ')' : ''}`).join('\n') + '\n';
+    });
+    return t;
+  }
+  let lienPartage = '';
+  $('btnPartager').onclick = async () => {
+    const L = liste(), restants = L.items.filter(i => !i.coche);
+    if (!restants.length) return toast('La liste est vide : rien à partager');
+    const base = location.protocol === 'file:' ? PAGE_PUBLIQUE : location.origin + location.pathname;
+    lienPartage = base + '#l=' + await encoder({ n: L.nom, i: restants.map(i => [i.nom, i.qte, i.rayon, i.prix]) });
+    $('pLien').value = lienPartage;
+    $('pNatif').hidden = !navigator.share;
+    $('dlgPartager').showModal();
+  };
+  const message = () => texteListe() + '\nOuvrir la liste : ' + lienPartage;
+  const copier = async (t, ok) => { try { await navigator.clipboard.writeText(t); toast(ok); } catch (e) { $('pLien').select(); document.execCommand('copy'); toast(ok); } };
+  $('pCopier').onclick = () => copier(lienPartage, 'Lien copié');
+  $('pTexte').onclick = () => copier(texteListe(), 'Liste copiée en texte');
+  $('pWhatsapp').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(message()), '_blank');
+  $('pSms').onclick = () => location.href = 'sms:?&body=' + encodeURIComponent(message());
+  $('pMail').onclick = () => location.href = 'mailto:?subject=' + encodeURIComponent('Liste de courses : ' + liste().nom) + '&body=' + encodeURIComponent(message());
+  $('pNatif').onclick = () => navigator.share({ title: liste().nom, text: texteListe(), url: lienPartage }).catch(() => {});
+
+  let recue = null;
+  async function verifierLienRecu() {
+    const m = location.hash.match(/^#l=(.+)$/);
+    if (!m) return;
+    try { recue = await decoder(m[1]); } catch (e) { toast('Ce lien de liste est abîmé'); }
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!recue) return;
+    $('impTexte').textContent = `On t'a envoyé la liste « ${recue.n} » (${recue.i.length} articles) : ` + recue.i.slice(0, 6).map(x => x[0]).join(', ') + (recue.i.length > 6 ? '…' : '');
+    $('dlgImport').showModal();
+  }
+  function importer() {
+    recue.i.forEach(([nom, qte]) => ajouterArticle(nom, qte || ''));
+    $('dlgImport').close();
+    rendre();
+    toast(recue.i.length + ' articles ajoutés');
+  }
+  $('impAjouter').onclick = importer;
+  $('impNouvelle').onclick = () => { E.listes.push({ id: uid(), nom: recue.n, budget: null, items: [] }); E.active = E.listes.length - 1; importer(); };
+  $('impIgnorer').onclick = () => $('dlgImport').close();
+
+  // ---------- Impression ----------
+  const bloc = (r, lis, titre) => `<div class="imp-r" style="--c:${couleurRayon(r)}"><h3>${titre || RAYON[r][1]}</h3><ul>${lis}</ul></div>`;
+  const vides = n => '<li><span class="bx"></span></li>'.repeat(n);
+  function construireImpression(mode) {
+    const L = liste();
+    let h;
+    if (mode === 'memo') {
+      h = `<div class="imp-tete"><h1>Aide-mémoire courses</h1><span>Coche ce qu'il faut acheter · semaine du ____ / ____</span></div><div class="imp-cols trois">`;
+      E.ordre.forEach(r => {
+        const noms = CATALOGUE[r].split(',').filter(Boolean).slice(0, FICHE[r] || 0);
+        if (noms.length || r === 'au') h += bloc(r, noms.map(n => `<li><span class="bx"></span>${esc(cap(n))}</li>`).join('') + vides(r === 'au' ? 5 : 1));
+      });
+      h += '</div>';
+    } else {
+      const restants = L.items.filter(i => !i.coche), date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      h = `<div class="imp-tete"><h1>Liste de courses · ${esc(L.nom)}</h1><span>${date}</span></div><div class="imp-cols">`;
+      E.ordre.forEach(r => {
+        const its = restants.filter(i => i.rayon === r);
+        if (its.length) h += bloc(r, its.map(i => `<li><span class="bx"></span><span>${esc(i.nom)}</span>${i.qte ? `<span class="q">${esc(i.qte)}</span>` : ''}${i.prix != null ? `<span class="p">${euros(i.prix)}</span>` : ''}</li>`).join('') + vides(1));
+      });
+      h += bloc('au', vides(5), 'À ajouter') + '</div>';
+      const est = restants.reduce((s, i) => s + (i.prix || 0), 0);
+      h += `<div class="imp-pied"><span>${restants.length} article(s)</span><span>${est ? 'Estimation : ' + euros(est) : ''}${L.budget ? ' · Budget : ' + euros(L.budget) : ''}</span></div>`;
+    }
+    $('impression').innerHTML = h;
+  }
+  $('impOk').onclick = () => {
+    construireImpression(document.querySelector('input[name=imp]:checked').value);
+    $('dlgImprimer').close();
+    setTimeout(() => window.print(), 100);
+  };
+
+  // ---------- Démarrage ----------
+  appliquerTheme(theme);
+  menuThemes($('theme'), t => { theme = t; appliquerTheme(t); rendre(); });
+  lienEntrePages($('lienObj'), './');
+  lienEntrePages($('lienCal'), 'calendrier.html');
+  remplirCatalogue();
+  rendre();
+  verifierLienRecu();
+</script>
+</body>
+</html>
