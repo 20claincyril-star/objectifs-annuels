@@ -70,10 +70,34 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   body.eco .ribbon { display: none; }
   body.eco .band, body.eco .mh, body.eco .page > h2 { background: #fff !important; color: #222 !important; border: .5mm solid #333; text-shadow: none; }
   body.eco .cell.we, body.eco .cell.fe, body.eco .mini td.fe { background: #fff !important; }
-  body.eco .mini td.fe { border: .4mm solid #222; border-radius: 1mm; font-weight: 800; text-decoration: underline; }
-  body.eco .prog { background: #ddd; }
-  body.eco .prog i { background: #333; }
-  body.eco .band .num { opacity: .15; }
+  /* Éco-encre : noir pur uniquement, car les gris sont tramés par une cartouche noire seule et paraissent flous. */
+  body.eco, body.eco .page { color: #000; }
+  body.eco * { text-shadow: none !important; }
+  body.eco .band, body.eco .mh, body.eco .page > h2 { color: #000 !important; border: .6mm solid #000; }
+  body.eco .band .num { opacity: 1; color: #fff; -webkit-text-stroke: .5mm #000; }
+  body.eco .band .side, body.eco .band .yr { color: #000; opacity: 1; font-size: 10.5pt; }
+  body.eco .prog { background: #fff; border: .3mm solid #000; }
+  body.eco .prog i { background: #000; }
+  body.eco .hd { color: #000; border-bottom: .6mm solid #000; }
+  body.eco .wk { color: #000; font-size: 8.5pt; font-weight: 600; }
+  body.eco .cell { background: #fff !important; border: .5mm solid #000; }
+  body.eco .cell .d, body.eco .cell.we .d { color: #000; }
+  body.eco .cell .j { color: #000; font-size: 7pt; }
+  body.eco .cell .f { color: #000; font-size: 8.5pt; }
+  body.eco .cell.fe { border: 1mm solid #000; }
+  body.eco .cell.fe::before { background: #000; }
+  body.eco .cell.out { border: .35mm dashed #000; }
+  body.eco .cell.out .d { color: #000; font-weight: 300; }
+  body.eco .obj { color: #000; }
+  body.eco .obj .ligne { border-bottom: .6mm solid #000; }
+  body.eco .cover .sub { color: #000; }
+  body.eco .mini { background: #fff; border: .3mm solid #000; }
+  body.eco .mini th, body.eco .mini td { color: #000; }
+  body.eco .mini td.fe { border: .4mm solid #000; border-radius: 1mm; font-weight: 800; text-decoration: underline; }
+  body.eco .line { border-bottom-color: #000; }
+  body.eco .box, body.eco th, body.eco td, body.eco .check { border-color: #000 !important; }
+  body.eco th { background: #fff; }
+  body.eco .sub, body.eco .tip, body.eco .small { color: #000; }
 </style>`);
 
 function themeActif() {
