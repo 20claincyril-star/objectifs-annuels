@@ -73,7 +73,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   /* Éco-encre : noir pur uniquement, car les gris sont tramés par une cartouche noire seule et paraissent flous. */
   body.eco, body.eco .page { color: #000; }
   body.eco * { text-shadow: none !important; }
-  body.eco .band, body.eco .mh, body.eco .page > h2 { color: #000 !important; border: .6mm solid #000; }
+  body.eco .band, body.eco .page > h2 { color: #000 !important; border: .6mm solid #000; }
+  body.eco .mh { color: #000 !important; border: 0; border-bottom: .5mm solid #000; }
   body.eco .band .num { opacity: 1; color: #fff; -webkit-text-stroke: .5mm #000; }
   body.eco .band .side, body.eco .band .yr { color: #000; opacity: 1; font-size: 10.5pt; }
   body.eco .prog { background: #fff; border: .3mm solid #000; }
