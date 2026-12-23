@@ -16,6 +16,11 @@ puis une page par mois avec son motif et sa couleur de saison, les jours férié
 les numéros de semaine et un espace de notes. L'année s'ajuste automatiquement,
 et les flèches permettent d'en choisir une autre.
 
+Le calendrier affiche aussi les phases de la lune (calcul astronomique, sans Internet)
+et les vacances scolaires de la zone choisie (zones A, B, C, Corse, outre-mer),
+lues dans le calendrier officiel du ministère de l'Éducation nationale
+(data.education.gouv.fr) et gardées en mémoire pour fonctionner hors ligne.
+
 Page : `calendrier.html`
 
 # Thèmes

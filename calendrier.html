@@ -61,6 +61,14 @@
   .cell.fe::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1.3mm; background-color: var(--c); }
   .cell .f { display: block; font-size: 7.5pt; font-weight: 700; margin-top: 1mm; line-height: 1.15; color: color-mix(in srgb, var(--c) 75%, #000); }
   .cell .j { position: absolute; right: 2mm; bottom: 1.2mm; font-size: 6.5pt; color: #b3b9c4; }
+  .cell .lune { position: absolute; top: 1.2mm; right: 2mm; font-size: 12pt; line-height: 1; color: #000; font-family: "Segoe UI Symbol", "Segoe UI", sans-serif; }
+  .cell.vac::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2mm;
+                     background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--c) 70%, #000) 0 .6mm, transparent .6mm 1.6mm); }
+  .cell.vac .j { bottom: 2.6mm; }
+  .cell .v { display: block; font-size: 7pt; font-style: italic; line-height: 1.1; margin-top: .8mm; color: color-mix(in srgb, var(--c) 70%, #000); }
+  .mini td.vac { box-shadow: inset 0 -.7mm 0 color-mix(in srgb, var(--c) 70%, #000); }
+  .band .lg { font-size: 8pt; margin-top: 1.2mm; }
+  .leg .vacs { display: block; white-space: normal; }
   .obj { flex: none; margin-top: 3mm; display: flex; align-items: flex-end; gap: 3mm; font-size: 10pt; font-weight: 700; color: var(--c);
          letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
   .obj .ligne { flex: 1; height: 7mm; border-bottom: .5mm solid #4a5263; }
@@ -87,6 +95,7 @@
   <button onclick="changer(1)" title="Année suivante">▶</button>
   <select id="choix" title="Que veux-tu imprimer ?"></select>
   <select id="theme" title="Choisis un thème"></select>
+  <select id="zone" title="Vacances scolaires"></select>
   <button class="main" onclick="imprimer()">🖨️ Imprimer</button>
   <a id="lien" href="./" class="lien">🎯 Feuille d'objectifs</a>
   <small>A4 paysage · tout le calendrier = 13 pages (couverture + 12 mois)</small>
@@ -145,10 +154,94 @@
 
   const jourAnnee = d => Math.round((d - new Date(d.getFullYear(), 0, 1)) / 864e5) + 1;
 
+  // Phases de la lune (Meeus, Astronomical Algorithms, chap. 49), précises à quelques minutes, en heure locale.
+  const PHASES = [[0, '●', 'Nouvelle lune'], [0.25, '◐', 'Premier quartier'], [0.5, '○', 'Pleine lune'], [0.75, '◑', 'Dernier quartier']];
+  function phasesLune(y) {
+    const r = {}, rad = Math.PI / 180, s = Math.sin, c = Math.cos;
+    const k0 = Math.floor((y - 2000) * 12.3685) - 2;
+    for (let k = k0; k < k0 + 17; k++) {
+      for (const [q, sym, nom] of PHASES) {
+        const kk = k + q, T = kk / 1236.85, E = 1 - 0.002516 * T - 0.0000074 * T * T;
+        const M = (2.5534 + 29.1053567 * kk) * rad, Mp = (201.5643 + 385.81693528 * kk + 0.0107582 * T * T) * rad,
+              F = (160.7108 + 390.67050284 * kk - 0.0016118 * T * T) * rad, Om = (124.7746 - 1.56375588 * kk) * rad;
+        let jd = 2451550.09766 + 29.530588861 * kk + 0.00015437 * T * T;
+        if (q === 0 || q === 0.5) {
+          const a = q === 0 ? [-0.40720, 0.17241, 0.01608, 0.01039, 0.00739, -0.00514, 0.00208]
+                            : [-0.40614, 0.17302, 0.01614, 0.01043, 0.00734, -0.00515, 0.00209];
+          jd += a[0] * s(Mp) + a[1] * E * s(M) + a[2] * s(2 * Mp) + a[3] * s(2 * F) + a[4] * E * s(Mp - M) + a[5] * E * s(Mp + M)
+              + a[6] * E * E * s(2 * M) - 0.00111 * s(Mp - 2 * F) - 0.00057 * s(Mp + 2 * F) + 0.00056 * E * s(2 * Mp + M)
+              - 0.00042 * s(3 * Mp) + 0.00042 * E * s(M + 2 * F) + 0.00038 * E * s(M - 2 * F) - 0.00024 * E * s(2 * Mp - M) - 0.00017 * s(Om);
+        } else {
+          jd += -0.62801 * s(Mp) + 0.17172 * E * s(M) - 0.01183 * E * s(Mp + M) + 0.00862 * s(2 * Mp) + 0.00804 * s(2 * F)
+              + 0.00454 * E * s(Mp - M) + 0.00204 * E * E * s(2 * M) - 0.00180 * s(Mp - 2 * F) - 0.00070 * s(Mp + 2 * F)
+              - 0.00040 * s(3 * Mp) - 0.00034 * E * s(2 * Mp - M) + 0.00032 * E * s(M + 2 * F) + 0.00032 * E * s(M - 2 * F) - 0.00028 * E * E * s(Mp + 2 * M);
+          const W = 0.00306 - 0.00038 * E * c(M) + 0.00026 * c(Mp) - 0.00002 * c(Mp - M) + 0.00002 * c(Mp + M) + 0.00002 * c(2 * F);
+          jd += q === 0.25 ? W : -W;
+        }
+        const d = new Date((jd - 2440587.5) * 864e5);
+        if (d.getFullYear() === y) r[cle(d)] = [sym, nom];
+      }
+    }
+    return r;
+  }
+
+  // Vacances scolaires : calendrier officiel du ministère de l'Éducation nationale (data.education.gouv.fr).
+  const ZONES = ['Zone A', 'Zone B', 'Zone C', 'Corse', 'Guadeloupe', 'Guyane', 'Martinique', 'Mayotte', 'Nouvelle Calédonie',
+                 'Polynésie', 'Réunion', 'Saint Pierre et Miquelon', 'Wallis et Futuna'];
+  const nomZone = z => z === 'Réunion' ? 'La Réunion' : z;
+  let zone = (() => {
+    const p = new URLSearchParams(location.search).get('zone');
+    if (p !== null) return p;
+    try { const z = localStorage.getItem('zone'); if (z !== null) return z; } catch (e) {}
+    return 'Réunion';
+  })();
+  let vacances = {}, periodes = [], noteVacances = '';
+
+  // Les dates de l'API sont des minuits de Paris exprimés en UTC : on lit la date calendaire de Paris.
+  const dateParis = t => { const d = new Date(Date.parse(t) + 12 * 3600e3); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
+  const court = d => `${d.getDate()} ${ABREG[d.getMonth()]}`;
+
+  async function chargerVacances() {
+    vacances = {}; periodes = []; noteVacances = '';
+    if (!zone) return;
+    const memo = 'vacances-' + zone + '-' + annee;
+    let liste = null;
+    try {
+      const w = `zones="${zone}" and end_date>="${annee}-01-01" and start_date<="${annee}-12-31"`;
+      const r = await fetch('https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records'
+        + '?select=description,start_date,end_date,population&group_by=description,start_date,end_date,population&limit=100&where=' + encodeURIComponent(w));
+      if (!r.ok) throw new Error(r.status);
+      liste = (await r.json()).results;
+      try { localStorage.setItem(memo, JSON.stringify(liste)); } catch (e) {}
+    } catch (e) {
+      try { liste = JSON.parse(localStorage.getItem(memo)); } catch (e2) {}
+      if (!liste) { noteVacances = 'Vacances scolaires indisponibles : connexion Internet nécessaire.'; return; }
+    }
+    let finConnue = null;
+    liste.filter(v => v.population !== 'Enseignants')
+         .sort((a, b) => a.start_date.localeCompare(b.start_date))
+         .forEach(v => {
+      const debut = dateParis(v.start_date), fin = dateParis(v.end_date), nom = v.description;
+      if (!finConnue || fin > finConnue) finConnue = fin;
+      if (fin <= debut) {
+        vacances[cle(debut)] = { nom, etiquette: true };
+        periodes.push(`<b>${court(debut)}</b> ${nom}`);
+        return;
+      }
+      for (let d = new Date(debut); d < fin; d.setDate(d.getDate() + 1)) {
+        vacances[cle(d)] = { nom, etiquette: +d === +debut || d.getDate() === 1 };
+      }
+      const dernier = new Date(fin.getFullYear(), fin.getMonth(), fin.getDate() - 1);
+      periodes.push(`<b>${court(debut)} → ${court(dernier)}</b> ${nom}`);
+    });
+    if (!liste.length) noteVacances = `Vacances ${annee} pas encore publiées pour ${nomZone(zone)}.`;
+    else if (finConnue < new Date(annee, 11, 31)) noteVacances = `Calendrier officiel publié jusqu'au ${court(finConnue)} ${finConnue.getFullYear()}.`;
+  }
+
   function couverture(y, F) {
     const degrade = theme.eco ? '#222, #222' : theme.couleurs.join(', ');
     let h = `<section class="page cover"><div class="top"><h1 style="color:var(--titre)">CALENDRIER <span style="background-image:linear-gradient(90deg, ${degrade})">${y}</span></h1>
-             <div class="sub">12 mois · jours fériés · numéros de semaine</div></div><div class="ribbon">`
+             <div class="sub">12 mois · fériés · ${zone ? 'vacances · ' : ''}lune</div></div><div class="ribbon">`
           + NOMS.map((_, i) => `<span class="${motif(i)}" style="--c:${coul(i)}"></span>`).join('')
           + `</div><div class="mini-wrap">`;
     NOMS.forEach((nom, m) => {
@@ -157,17 +250,18 @@
       let t = '<tr>' + JOURS.map(j => `<th>${j[0]}</th>`).join('') + '</tr>';
       for (let i = 0; i < 42; i++) {
         if (i % 7 === 0) t += '<tr>';
-        const jour = i - decal + 1, ok = jour >= 1 && jour <= nb, fe = ok && F[cle(new Date(y, m, jour))];
-        t += `<td class="${ok && i % 7 >= 5 ? 'we' : ''}${fe ? ' fe' : ''}">${ok ? jour : ''}</td>`;
+        const jour = i - decal + 1, ok = jour >= 1 && jour <= nb, k = ok && cle(new Date(y, m, jour)), fe = ok && F[k], va = ok && vacances[k];
+        t += `<td class="${ok && i % 7 >= 5 ? 'we' : ''}${fe ? ' fe' : ''}${va ? ' vac' : ''}">${ok ? jour : ''}</td>`;
         if (i % 7 === 6) t += '</tr>';
       }
       h += `<div class="mini" style="--c:${c}"><div class="mh ${motif(m)}">${nom}</div><table>${t}</table></div>`;
     });
     const legende = listeFeries(y).map(([d, nom]) => `<span><b>${d.getDate()} ${ABREG[d.getMonth()]}</b> ${nom}</span>`).join(' · ');
-    return h + `</div><div class="leg"><b>Jours fériés ${y} (encadrés) :</b> ${legende}</div></section>`;
+    const vacs = !zone ? '' : `<span class="vacs"><b>Vacances scolaires ${nomZone(zone)} (soulignées) :</b> ${periodes.join(' · ')} ${noteVacances}</span>`;
+    return h + `</div><div class="leg"><b>Jours fériés ${y} (encadrés) :</b> ${legende}${vacs}</div></section>`;
   }
 
-  function pageMois(y, m, F, aujourdhui) {
+  function pageMois(y, m, F, L, aujourdhui) {
     const nom = NOMS[m], c = coul(m);
     const premier = new Date(y, m, 1), nb = new Date(y, m + 1, 0).getDate();
     const decal = (premier.getDay() + 6) % 7, lignes = Math.ceil((decal + nb) / 7);
@@ -176,16 +270,22 @@
         <div class="num">${String(m + 1).padStart(2, '0')}</div>
         <div><h2>${nom}</h2><div class="yr">${y}</div></div>
         <div class="side">${nb} jours · semaines ${semaineISO(premier)} à ${semaineISO(new Date(y, m, nb))}
-          <div class="prog"><i style="width:${((m + 1) / 12 * 100).toFixed(1)}%"></i></div>${m + 1}/12 de l'année</div>
+          <div class="prog"><i style="width:${((m + 1) / 12 * 100).toFixed(1)}%"></i></div>${m + 1}/12 de l'année
+          <div class="lg">● nouvelle lune · ◐ 1er quartier · ○ pleine lune · ◑ dernier quartier${zone ? ` · ▨ vacances ${nomZone(zone)}` : ''}</div></div>
       </header>
       <div class="grid" style="grid-template-rows:auto repeat(${lignes}, 1fr)"><div class="hd"></div>`
       + JOURS.map(j => `<div class="hd">${j}</div>`).join('');
     for (let r = 0; r < lignes; r++) {
       h += `<div class="wk">S${semaineISO(new Date(y, m, 1 - decal + r * 7))}</div>`;
       for (let k = 0; k < 7; k++) {
-        const d = new Date(y, m, 1 - decal + r * 7 + k), dehors = d.getMonth() !== m, fe = !dehors && F[cle(d)];
-        const cls = 'cell' + (dehors ? ' out' : '') + (!dehors && k >= 5 ? ' we' : '') + (fe ? ' fe' : '') + (cle(d) === aujourdhui ? ' today' : '');
-        h += `<div class="${cls}"><span class="d">${d.getDate()}</span>${fe ? `<span class="f">${fe}</span>` : ''}${dehors ? '' : `<span class="j">${jourAnnee(d)}</span>`}</div>`;
+        const d = new Date(y, m, 1 - decal + r * 7 + k), dehors = d.getMonth() !== m, kd = cle(d);
+        const fe = !dehors && F[kd], lu = !dehors && L[kd], va = !dehors && vacances[kd];
+        const cls = 'cell' + (dehors ? ' out' : '') + (!dehors && k >= 5 ? ' we' : '') + (fe ? ' fe' : '') + (va ? ' vac' : '') + (kd === aujourdhui ? ' today' : '');
+        h += `<div class="${cls}"><span class="d">${d.getDate()}</span>`
+           + (lu ? `<span class="lune" title="${lu[1]}">${lu[0]}</span>` : '')
+           + (fe ? `<span class="f">${fe}</span>` : '')
+           + (va && va.etiquette ? `<span class="v">${va.nom}</span>` : '')
+           + (dehors ? '' : `<span class="j">${jourAnnee(d)}</span>`) + '</div>';
       }
     }
     return h + `</div><div class="obj">Objectif du mois :<span class="ligne"></span></div></section>`;
@@ -194,8 +294,8 @@
   let annee = anneeParDefaut();
 
   function afficher() {
-    const F = feries(annee);
-    document.getElementById('cal').innerHTML = couverture(annee, F) + NOMS.map((_, m) => pageMois(annee, m, F, cle(new Date()))).join('');
+    const F = feries(annee), L = phasesLune(annee);
+    document.getElementById('cal').innerHTML = couverture(annee, F) + NOMS.map((_, m) => pageMois(annee, m, F, L, cle(new Date()))).join('');
     document.getElementById('y').textContent = annee;
     document.title = 'Calendrier ' + annee;
   }
@@ -204,6 +304,19 @@
     annee += n;
     majUrl('annee', annee);
     afficher();
+    chargerVacances().then(afficher);
+  }
+
+  function menuZones() {
+    const s = document.getElementById('zone');
+    s.innerHTML = '<option value="">🏖️ Vacances : aucune</option>' + ZONES.map(z => `<option value="${z}">🏖️ Vacances : ${nomZone(z)}</option>`).join('');
+    s.value = zone;
+    s.onchange = () => {
+      zone = s.value;
+      try { localStorage.setItem('zone', zone); } catch (e) {}
+      majUrl('zone', zone);
+      chargerVacances().then(afficher);
+    };
   }
 
   function remplirChoix() {
@@ -229,7 +342,9 @@
   appliquerTheme(theme);
   menuThemes(document.getElementById('theme'), t => { theme = t; appliquerTheme(t); afficher(); });
   lienEntrePages(document.getElementById('lien'), './');
+  menuZones();
   afficher();
+  chargerVacances().then(afficher);
 </script>
 </body>
 </html>
