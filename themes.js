@@ -91,7 +91,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
   body.eco .cell.out .d { color: #000; font-weight: 300; }
   body.eco .obj { color: #000; }
   body.eco .obj .ligne { border-bottom: .6mm solid #000; }
-  body.eco .cover .sub { color: #000; }
+  body.eco .cover .sub, body.eco .leg { color: #000; }
   body.eco .mini { background: #fff; border: .3mm solid #000; }
   body.eco .mini th, body.eco .mini td { color: #000; }
   body.eco .mini td.fe { border: .4mm solid #000; border-radius: 1mm; font-weight: 800; text-decoration: underline; }
